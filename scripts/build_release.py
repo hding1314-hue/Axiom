@@ -7,6 +7,8 @@ Usage: python scripts/build_release.py [--version 0.5.4] [--out-dir release]
 The archive has one top-level directory named Axiom-<version>/. It contains
 bundled Node, portable Python, all app/plugin/runtime files and tests, but
 never data/, logs/, workspaces/, docs/, release/ or browser user data.
+The separately published optional Dots plugin is excluded by default; set
+AXIOM_INCLUDE_DOTS=1 only for a deliberately bundled local build.
 """
 from __future__ import annotations
 import argparse
@@ -30,6 +32,9 @@ SENTINEL_EXE = SENTINEL_HOME + r"\python.exe"
 EXCLUDE_DIR_NAMES = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".git"}
 EXCLUDE_FILE_NAMES = {".DS_Store", "Thumbs.db"}
 EXCLUDE_SUFFIXES = (".pyc", ".pyo")
+OPTIONAL_DOTS_DIR = "plugins/axiom-dots/"
+OPTIONAL_DOTS_TEST = "tests/dots-supervisor.test.mjs"
+INCLUDE_OPTIONAL_DOTS = os.environ.get("AXIOM_INCLUDE_DOTS") == "1"
 
 def sha256_file(p: Path) -> str:
     h = hashlib.sha256()
@@ -79,6 +84,8 @@ def collect() -> list[tuple[Path, str, str | None]]:
             for fn in sorted(fns):
                 src = Path(dp) / fn
                 rel = src.relative_to(ROOT).as_posix()
+                if not INCLUDE_OPTIONAL_DOTS and (rel == OPTIONAL_DOTS_TEST or rel.startswith(OPTIONAL_DOTS_DIR)):
+                    continue
                 if excluded(PurePosixPath(rel)):
                     continue
                 if src.is_symlink():
@@ -173,7 +180,7 @@ def main() -> int:
             total_uncompressed += len(ndata)
             written += 1
             # Compact machine-readable build manifest inside the archive.
-            manifest = {"name": "Axiom", "version": version, "buildTime": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "files": written, "portablePythonPlaceholder": SENTINEL_HOME, "node": "v26.13.1", "note": "Start with start.cmd; Axiom rewrites the five venv pyvenv.cfg files to this extracted folder's .runtime/python."}
+            manifest = {"name": "Axiom", "version": version, "buildTime": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "files": written, "optionalDotsIncluded": INCLUDE_OPTIONAL_DOTS, "portablePythonPlaceholder": SENTINEL_HOME, "node": "v26.13.1", "note": "Start with start.cmd; Axiom rewrites the five venv pyvenv.cfg files to this extracted folder's .runtime/python."}
             add_bytes(base + "/PACKAGE-INFO.json", (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"), time.gmtime()[:6])
             written += 1
         # CRC verification over every compressed member.
