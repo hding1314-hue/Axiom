@@ -3,7 +3,7 @@
   "version": "0.5.5",
   "private": true,
   "type": "module",
-  "description": "Axiom · Aerospace Special Edition — 航空航天特化本地 AI 运行平台",
+  "description": "Axiom · Aerospace Special Edition — 航空航天特化、数理&工科通用的本地 AI 运行平台",
   "scripts": {
     "start": "electron .",
     "start:web": "node server/index.mjs",

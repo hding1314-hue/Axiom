@@ -1,8 +1,10 @@
 # Axiom · Aerospace Special Edition
 
-> **Axiom · Aerospace Special Edition** —— 航空航天特化版本地 AI Agent 工作台，独立于 DeepSeek Harness。**v0.5.5** 以 Electron 独立窗口运行：184 个工具、42 个确定性航天/工程计算器、24 个本地插件、62 项领域技能（16 个可分别启用的技能库），支持对话右侧可拉伸的预览面板（多标签：文件预览 + 内嵌沙箱网页）、左侧任务列表状态标记（进行中流光 / 等待提问或审批黄点暂停 / 完成绿点）、界面字体大小调节、Agent 通过 `ask_user` 向用户发起带选项与「其他」文本框的提问并等待回答，对话文件拖放附件与剪贴板图片粘贴、工作区分类与浏览选择文件夹、文本 / Markdown / 程序源码侧边预览、DSH 历史续聊、多会话协作与文件互斥、浅色主题、对话内嵌可拖动的工程计算器窗口、DeepSeek 1214/前缀缓存优化、billion-context 上下文压缩（本地代理）、Anthropic 原生 Messages 协议与 Gemini / OpenRouter / Kimi 供应商预设、DeepSeek 账户余额查询、GitHub、本地 Ollama 协作、本地 matplotlib 绘图、Sculta-Rattle 本地三维建模（24 工具）、工程证据报告（含通用凭证脱敏）、写入前文件快照及差异/删除/清理/恢复/撤销、全局搜索（含附件文本与关键词高亮）与本地自检备份（含校验/恢复/自动轮换）、分级权限与人工审批；API Key 与 GitHub Token 由 Windows DPAPI 加密；设置中可选择「使用Rust程序」或「使用Rattle语言」（后者为 Agent专用语言，慎用；默认关闭，不重写 Axiom、不装工具链；两者同开时 Rattle 优先），两项说明为跟随鼠标的悬停提示卡片，选项旁不再放 i；快捷指令根面板提供 文件 / 选择文件 / 目标 / 计划 / 反馈 五项（会话目标与只读计划模式进入运行时上下文，反馈仅写本机）。0.5.5 新增独立 Dots 监督插件（`plugins/axiom-dots`）与通用 SupervisorHost SPI：核心只加可扩展的监督器宿主/接口，侧栏「监督中心」只监督用户明确勾选、已有长期目标的会话；由监督模型审查进展，在低置信或需用户决策时停下，不自动批准工具调用，目标判据为「基本功能完善、无明显 bug、可正常使用」。0.5.4 新增 REA 逆向分诊：Rust 源码编译的原生工具 rea_rust_analyze + REA 本体只读插件（rea_status / rea_inspect_artifact / rea_aegis_audit），无法快速分诊时自动回退 REA 本体；同步扩充使用说明为 7 章 36 卡并加入 REA 卡与最新计数，覆盖上文全部功能及插件、技能、协议与验证边界。
+> **Axiom · Aerospace Special Edition** —— **航空航天特化 · 数理&工科通用**的本地 AI Agent 工作台，独立于 DeepSeek Harness。**v0.5.5** 以 Electron 独立窗口运行：184 个工具、42 个确定性航天/工程计算器、24 个本地插件、62 项领域技能（16 个可分别启用的技能库），支持对话右侧可拉伸的预览面板（多标签：文件预览 + 内嵌沙箱网页）、左侧任务列表状态标记（进行中流光 / 等待提问或审批黄点暂停 / 完成绿点）、界面字体大小调节、Agent 通过 `ask_user` 向用户发起带选项与「其他」文本框的提问并等待回答，对话文件拖放附件与剪贴板图片粘贴、工作区分类与浏览选择文件夹、文本 / Markdown / 程序源码侧边预览、DSH 历史续聊、多会话协作与文件互斥、浅色主题、对话内嵌可拖动的工程计算器窗口、DeepSeek 1214/前缀缓存优化、billion-context 上下文压缩（本地代理）、Anthropic 原生 Messages 协议与 Gemini / OpenRouter / Kimi 供应商预设、DeepSeek 账户余额查询、GitHub、本地 Ollama 协作、本地 matplotlib 绘图、Sculta-Rattle 本地三维建模（24 工具）、工程证据报告（含通用凭证脱敏）、写入前文件快照及差异/删除/清理/恢复/撤销、全局搜索（含附件文本与关键词高亮）与本地自检备份（含校验/恢复/自动轮换）、分级权限与人工审批；API Key 与 GitHub Token 由 Windows DPAPI 加密；设置中可选择「使用Rust程序」或「使用Rattle语言」（后者为 Agent专用语言，慎用；默认关闭，不重写 Axiom、不装工具链；两者同开时 Rattle 优先），两项说明为跟随鼠标的悬停提示卡片，选项旁不再放 i；快捷指令根面板提供 文件 / 选择文件 / 目标 / 计划 / 反馈 五项（会话目标与只读计划模式进入运行时上下文，反馈仅写本机）。0.5.5 新增独立 Dots 监督插件（`plugins/axiom-dots`）与通用 SupervisorHost SPI：核心只加可扩展的监督器宿主/接口，侧栏「监督中心」只监督用户明确勾选、已有长期目标的会话；由监督模型审查进展，在低置信或需用户决策时停下，不自动批准工具调用，目标判据为「基本功能完善、无明显 bug、可正常使用」。0.5.4 新增 REA 逆向分诊：Rust 源码编译的原生工具 rea_rust_analyze + REA 本体只读插件（rea_status / rea_inspect_artifact / rea_aegis_audit），无法快速分诊时自动回退 REA 本体；同步扩充使用说明为 7 章 36 卡并加入 REA 卡与最新计数，覆盖上文全部功能及插件、技能、协议与验证边界。
 
 ![Axiom · Aerospace Special Edition 首页 v0.5.5](docs/screenshots/overview/home.png)
+
+> 🎯 **定位声明**：**航空航天特化是主线与默认方向，不是能力边界；底座数理&工科通用。** 领域技能、模板、示例和默认工作流围绕航空航天设计；同时内置的 42 个确定性计算器、数理工科工具、工程方法与验证流程、插件（EDA、射频、三维建模、绘图、符号/数值计算等）也适用于机械、电子、控制、热工、流体、结构、材料、数学建模等一般理工科研与工程任务。
 
 > 📘 **新读者**：[Axiom 软件介绍与对比说明（功能职责、与 Codex 类/DeepSeek Harness 的区别）](docs/Axiom-软件介绍与对比说明-2026-12-20.md)
 
@@ -175,7 +177,7 @@
 
 ## 0.4.16：更名为 Axiom · Aerospace Special Edition
 
-- **名称**：软件现在叫 **Axiom**；侧栏和启动画面的副标题为小字 **AEROSPACE SPECIAL EDITION**，表示航空航天特化专业版。窗口标题、页面 title、健康接口名称、启动日志、帮助文案、插件作者/显示名、默认助手名与新建工作区模板文案同步更新。
+- **名称**：软件现在叫 **Axiom**；侧栏和启动画面的副标题为小字 **AEROSPACE SPECIAL EDITION**，表示航空航天特化专业版（定位为 **航空航天特化 · 数理&工科通用**：特化的是默认方向，不是能力边界）。窗口标题、页面 title、健康接口名称、启动日志、帮助文案、插件作者/显示名、默认助手名与新建工作区模板文案同步更新。
 - **兼容**：只改可见品牌。真实代码目录 `I:\超级AI助手\aeropilot`、环境变量前缀 `AEROPILOT_*`、IPC 通道、localStorage 键、数据文件、网页分区 `persist:aeropilot-web`、历史会话与工作区路径都不改，避免丢失现有设置、登录与数据。历史截图归档中仍可能看到 AeroPilot 字样。
 - **设置迁移**：原默认的 `custom.assistantName`「AeroPilot」与演示模型 id `aeropilot-demo` 迁移为 `Axiom` / `axiom-demo`（原 settings 备份于 `data/backups/pre-axiom-rename-2026-12-19/settings.json`）。助手名属于 system prompt 的一部分，改名的下一条真实请求可能不匹配旧缓存前缀、冷启动一次；之后保持不变才可能继续命中缓存。本版没有为预热调用真实模型，也没有改动历史消息。
 - **验证与重启**：`npm test` 在更名后通过；正式实例重启后 `/api/health` 的 name 与 version 为 `Axiom` / `0.4.16`，主窗口标题为 `Axiom · 对话`。详细结果见下方「验证情况（2026-12-18）」的 0.4.16 条。
