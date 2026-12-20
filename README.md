@@ -1,20 +1,25 @@
 # Axiom · Aerospace Special Edition
 
-> **Axiom · Aerospace Special Edition** —— **航空航天特化 · 数理&工科通用**的本地 AI Agent 工作台，独立于 DeepSeek Harness。**v0.5.5** 以 Electron 独立窗口运行：184 个工具、42 个确定性航天/工程计算器、24 个本地插件、62 项领域技能（16 个可分别启用的技能库），支持对话右侧可拉伸的预览面板（多标签：文件预览 + 内嵌沙箱网页）、左侧任务列表状态标记（进行中流光 / 等待提问或审批黄点暂停 / 完成绿点）、界面字体大小调节、Agent 通过 `ask_user` 向用户发起带选项与「其他」文本框的提问并等待回答，对话文件拖放附件与剪贴板图片粘贴、工作区分类与浏览选择文件夹、文本 / Markdown / 程序源码侧边预览、DSH 历史续聊、多会话协作与文件互斥、浅色主题、对话内嵌可拖动的工程计算器窗口、DeepSeek 1214/前缀缓存优化、billion-context 上下文压缩（本地代理）、Anthropic 原生 Messages 协议与 Gemini / OpenRouter / Kimi 供应商预设、DeepSeek 账户余额查询、GitHub、本地 Ollama 协作、本地 matplotlib 绘图、Sculta-Rattle 本地三维建模（24 工具）、工程证据报告（含通用凭证脱敏）、写入前文件快照及差异/删除/清理/恢复/撤销、全局搜索（含附件文本与关键词高亮）与本地自检备份（含校验/恢复/自动轮换）、分级权限与人工审批；API Key 与 GitHub Token 由 Windows DPAPI 加密；设置中可选择「使用Rust程序」或「使用Rattle语言」（后者为 Agent专用语言，慎用；默认关闭，不重写 Axiom、不装工具链；两者同开时 Rattle 优先），两项说明为跟随鼠标的悬停提示卡片，选项旁不再放 i；快捷指令根面板提供 文件 / 选择文件 / 目标 / 计划 / 反馈 五项（会话目标与只读计划模式进入运行时上下文，反馈仅写本机）。0.5.5 新增独立 Dots 监督插件（`plugins/axiom-dots`）与通用 SupervisorHost SPI：核心只加可扩展的监督器宿主/接口，侧栏「监督中心」只监督用户明确勾选、已有长期目标的会话；由监督模型审查进展，在低置信或需用户决策时停下，不自动批准工具调用，目标判据为「基本功能完善、无明显 bug、可正常使用」。0.5.4 新增 REA 逆向分诊：Rust 源码编译的原生工具 rea_rust_analyze + REA 本体只读插件（rea_status / rea_inspect_artifact / rea_aegis_audit），无法快速分诊时自动回退 REA 本体；同步扩充使用说明为 7 章 36 卡并加入 REA 卡与最新计数，覆盖上文全部功能及插件、技能、协议与验证边界。
+> **航空航天特化 · 数理&工科通用**的本地 AI 工程工作台。把对话、计算、文件和预览放在同一个桌面里，让每一个工程判断**有计算、有依据、可复核**。
+
+Axiom 不是只会聊天的窗口：
+
+- **要计算**：先用 42 个确定性工程计算器——输入、公式、单位、结果和适用边界都留在对话里。
+- **要依据**：工具记录、工程证据报告、写前文件快照和 Token 账本都能回查。
+- **本地优先**：文件、会话和密钥留在本机，API Key 用 Windows DPAPI 加密，工具按风险分级审批。
+- **可扩展**：内置本地插件与领域技能，也可使用 DeepSeek、OpenAI、Claude、Gemini 或本地 Ollama。
 
 ![Axiom · Aerospace Special Edition 首页 v0.5.5](docs/screenshots/overview/home.png)
 
-> 🎯 **定位声明**：**航空航天特化是主线与默认方向，不是能力边界；底座数理&工科通用。** 领域技能、模板、示例和默认工作流围绕航空航天设计；同时内置的 42 个确定性计算器、数理工科工具、工程方法与验证流程、插件（EDA、射频、三维建模、绘图、符号/数值计算等）也适用于机械、电子、控制、热工、流体、结构、材料、数学建模等一般理工科研与工程任务。
+> 🎯 **定位**：航空航天是主线，数理与工科通用是底座。详见 [Axiom 软件介绍与对比说明](docs/Axiom-软件介绍与对比说明-2026-12-20.md)。
+>
+> 📜 **许可证**：Axiom 原创代码按 [Apache License 2.0](LICENSE) 授权（Copyright 2026 丁恒树，GitHub [hding1314-hue](https://github.com/hding1314-hue)）；第三方组件及 GPL-3.0 边界见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+>
+> 🌐 **独立仓库**：Axiom 核心 https://github.com/hding1314-hue/Axiom ｜ 可选 Dots 监督插件 https://github.com/hding1314-hue/Axiom-Dots 。核心仓库不含 Dots 文件；未安装或停用 Dots 时，界面不显示「监督中心」，使用说明为 36 卡。
+>
+> ⬇️ **下载**：[Axiom v0.5.5 · Windows x64 便携版](https://github.com/hding1314-hue/Axiom/releases/tag/v0.5.5)（`Axiom-0.5.5.zip`，约 669 MB）。解压后双击 `start.cmd`，自带运行依赖。源码用于审计、开发和自行构建。
 
-> 📘 **新读者**：[Axiom 软件介绍与对比说明（功能职责、与 Codex 类/DeepSeek Harness 的区别）](docs/Axiom-软件介绍与对比说明-2026-12-20.md)
-
-> 📜 **许可证**：Axiom 原创代码按 [Apache License 2.0](LICENSE) 授权（Copyright 2026 丁恒树，GitHub [hding1314-hue](https://github.com/hding1314-hue)）；第三方组件及 **GPL-3.0** 边界见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
-> 🌐 **GitHub 独立仓库**：Axiom 核心 https://github.com/hding1314-hue/Axiom ｜ Dots 独立监督插件 https://github.com/hding1314-hue/Axiom-Dots 。两个仓库分开维护；本仓库不含 `plugins/axiom-dots`。未安装或停用 Dots 时，Axiom 侧栏不显示「监督中心」，使用说明不显示 Dots 卡（36 卡），插件计数为 23；本地完整安装 Dots 后为 24 插件 / 37 卡。公开源码不含用户数据、密钥、虚拟环境、`node_modules` 与发布归档；Axiom 只保留通用 SupervisorHost SPI 和可选入口接线。
-
-> ⬇️ **下载安装（普通用户）**：[GitHub Releases · Axiom v0.5.5 便携包](https://github.com/hding1314-hue/Axiom/releases/tag/v0.5.5) — 下载 **`Axiom-0.5.5.zip`**，解压到普通固定目录后双击 `start.cmd`。Windows x64，自带 Electron/Node/Python 与全部依赖，不用先装任何东西。GitHub 上的源码用于审计、开发和自行构建，不能直接当成品运行。
-
-当前版本 **0.5.5**。0.5.5 新增独立 Dots 监督插件：`plugins/axiom-dots` 通过通用 SupervisorHost SPI 接入，侧栏「监督中心」只监督用户明确勾选且有长期目标的会话；监督模型独立审查进展，达到「目标的基本功能完善、无明显 bug、可正常使用」判据即停止，不自动批准工具调用、不直接改工作区文件，并带自动推进上限、重复消息去重、连续失败退避暂停与等待你等止损状态。使用说明同步更新为 7 章 37 卡。0.5.4 新增 REA / REA-rust 逆向分诊：tools/rea 安装官方 rea-agents@7.2.0（不运行 setup、不动 DSH），tools/rea-aegis 安装 GitHub v0.1.1 到项目 venv；新增 Rust 源码编译的原生只读工具 rea_rust_analyze 与 REA 本体只读插件（rea_status / rea_inspect_artifact / rea_aegis_audit）。0.5.3 重写内置「设置 → 使用说明」为 7 章（现 37 卡）并带可跳转目录；0.5.2 让 Axiom 直接使用其它编程 Agent 的官方 API Key（Anthropic Claude 原生 Messages / x-api-key / 流式 text/thinking/tool_use / tool_result / 图像输入，以及 Gemini、OpenRouter、Kimi 预设与自定义端点可选协议）；0.5.1 的可靠性体验及 0.5.0/0.4.29/0.4.28 全部能力保留。当前为 184 工具 / 24 本地插件 / 62 领域技能 / 16 技能库。
+**当前版本 v0.5.5**：184 个工具 · 24 个本地插件 · 62 项领域技能。最近更新：0.5.5 新增独立 Dots 监督插件与通用 SupervisorHost 接口；0.5.4 新增 REA / REA-rust 逆向分诊；0.5.3 重写内置使用说明；0.5.2 支持 Anthropic 原生协议与更多供应商；0.5.1–0.4.28 补齐证据报告、快照、搜索、自检备份、工程插件与技能库。逐项细节和验证记录见下方版本章节。
 
 
 ## 0.5.5 新增：独立 Dots 监督插件（通用 SupervisorHost SPI + 监督中心）
