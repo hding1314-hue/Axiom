@@ -1,0 +1,11 @@
+{
+  "id": "aerodynamics",
+  "name": "空气动力学",
+  "version": "1.0.0",
+  "icon": "gauge",
+  "accent": "#8bde75",
+  "description": "8 个气动计算器：升力与阻力、抛物线阻力极曲线、失速速度、有限翼展诱导阻力、滑翔性能、马赫数、弹道系数与翼载。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 60
+}

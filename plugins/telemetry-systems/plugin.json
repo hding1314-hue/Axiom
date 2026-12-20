@@ -1,0 +1,11 @@
+{
+  "id": "telemetry-systems",
+  "name": "遥测系统",
+  "version": "1.0.0",
+  "icon": "signal",
+  "accent": "#a7f3d0",
+  "description": "7 个遥测工程工具：码率预算、存储容量、Shannon 容量、误包概率、ADC 量化与 SNR、端到端延迟预算、重传成功概率。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 99
+}

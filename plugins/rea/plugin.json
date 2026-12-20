@@ -1,0 +1,11 @@
+{
+  "id": "rea",
+  "name": "REA 逆向工程本体",
+  "version": "0.1.0",
+  "icon": "search",
+  "accent": "#ffb86b",
+  "description": "REA（rea-agents 7.2.0）官方 CLI 的 Axiom 插件封装：rea_status 查看 provider/操作，rea_inspect_artifact 运行只读 inspect-artifact，rea_aegis_audit 调用 rea-aegis 0.1.1 审计暴露面。用于 REA-rust 无法完成的深度静态分诊；不执行目标、--no-retain 不写证据文件。",
+  "author": "Axiom · vendor REA (MIT) / rea-aegis (MIT)",
+  "builtin": false,
+  "order": 104
+}

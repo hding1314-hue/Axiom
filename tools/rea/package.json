@@ -1,0 +1,9 @@
+{
+  "name": "axiom-rea-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local REA runtime installed for Axiom; no agent setup applied",
+  "dependencies": {
+    "rea-agents": "7.2.0"
+  }
+}

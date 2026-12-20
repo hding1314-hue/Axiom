@@ -1,0 +1,10 @@
+{
+  "id": "aerospace-core",
+  "name": "空天核心计算",
+  "version": "1.0.0",
+  "icon": "orbit",
+  "accent": "#5bd7ff",
+  "description": "航天工程可验证数值工具：齐奥尔科夫斯基方程、轨道与霍曼转移、状态向量根数、标准大气、等熵流、喷管、单位换算、质量预算与链路预算。",
+  "author": "Axiom",
+  "builtin": true
+}

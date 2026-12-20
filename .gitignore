@@ -1,0 +1,36 @@
+# Local user data / secrets / runtime — never commit
+.runtime/
+data/
+logs/
+workspaces/
+.env
+.env.*
+*.log
+*.key
+*.pem
+
+# Heavy installed dependencies and generated artifacts
+node_modules/
+release/
+release.zip
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+tools/rf-sim/downloads/
+tools/rf-sim/ngspice-47/
+tools/rf-sim/scratch/
+tools/rf-sim/venv/
+tools/engineering-skills/venv/
+tools/rea-aegis/.venv/
+tools/rea/node_modules/
+tools/rea-rust/target/
+tools/rea-rust/rea-rust.exe
+vendor/sculta-rattle/.venv/
+vendor/sculta-rattle/build/
+vendor/billion-context/node_modules/
+
+# Dots is an optional plugin distributed from its own repository
+/plugins/axiom-dots/
+/tests/dots-supervisor.test.mjs

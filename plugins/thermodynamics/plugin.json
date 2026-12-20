@@ -1,0 +1,11 @@
+{
+  "id": "thermodynamics",
+  "name": "工程热力学",
+  "version": "1.0.0",
+  "icon": "thermometer",
+  "accent": "#ffae6d",
+  "description": "8 个热工计算器：导热、对流、灰体辐射、理想气体、显热、卡诺极限、简单布雷顿循环与约束热应力。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 50
+}

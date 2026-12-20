@@ -1,0 +1,11 @@
+{
+  "id": "rocket-attitude-control",
+  "name": "火箭姿态控制",
+  "version": "1.0.0",
+  "icon": "rocket",
+  "accent": "#fca5a5",
+  "description": "12 个火箭姿态控制工具：TVC 侧向力/控制力矩/所需摆角/作动器、RCS 力矩与推进剂预算、四元数↔ZYX 欧拉角、风扰力矩、角加速、控制权限、圆柱惯量与四元数矢量旋转。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 101
+}

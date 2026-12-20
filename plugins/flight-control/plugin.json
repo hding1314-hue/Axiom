@@ -1,0 +1,11 @@
+{
+  "id": "flight-control",
+  "name": "飞行控制",
+  "version": "1.0.0",
+  "icon": "gauge",
+  "accent": "#7dd3fc",
+  "description": "8 个飞控工具：刚体姿态 PD 初值、延迟相位裕度、舵机 PWM 映射/转速时间、气动舵面积与舵机扭矩、陀螺 ARW 噪声、上升时间估带宽。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 98
+}

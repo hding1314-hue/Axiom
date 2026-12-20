@@ -1,0 +1,28 @@
+{
+  "id": "engineering-skills",
+  "name": "工程技能包",
+  "version": "1.0.0",
+  "icon": "book",
+  "accent": "#4fd1b5",
+  "description": "12 项开源工程技能，分 3 个可按需启用的库：电子硬件（模拟前端、电源轨、信号完整性、EMC 预合规、总线调试、首件与量产、安全危害）、工程数学（不确定度与单位、SymPy）、工程方法（系统化调试、完成前验证、立创EDA专业版工作流）。含上游许可、commit 与边界说明。",
+  "author": "Axiom · 开源技能整理",
+  "builtin": true,
+  "order": 103,
+  "skillLibraries": [
+    {
+      "id": "eng-hardware",
+      "title": "电子硬件与板级工程",
+      "description": "传感器模拟前端、电源轨、信号完整性、EMC 预合规、接口/总线调试、板级首件与量产测试、安全危害分析。"
+    },
+    {
+      "id": "eng-computation",
+      "title": "工程数学与不确定度",
+      "description": "带单位的 GUM 测量不确定度预算与验证，以及 SymPy 精确符号计算；本地脚本和依赖边界。"
+    },
+    {
+      "id": "eng-methods",
+      "title": "工程方法与验证",
+      "description": "系统化调试、完成前验证，以及 Axiom 立创EDA专业版的安全硬件工作流。"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "easyeda-pro",
+  "name": "立创EDA专业版 电路设计",
+  "version": "0.1.0",
+  "icon": "cpu",
+  "accent": "#6aa8ff",
+  "description": "通过官方 lceda-pro CLI 接入本机立创EDA专业版（4.1.70+）：状态诊断、会话列表、离线 API 文档、工程快照、受账本约束的新建/关闭空工程、JS 调用与制造文件导出共 8 个工具。已实测只读快照和新建空骨架；写入/导出需审批，实际画板与 DRC 尚未验证。",
+  "author": "Axiom · local research plugin",
+  "builtin": false,
+  "order": 66
+}

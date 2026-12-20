@@ -1,0 +1,9 @@
+{
+  "repo": "https://github.com/ShuaixinHuang/rea-aegis",
+  "tag": "v0.1.1",
+  "commit": "320797ad163dd2d039a8c79fc57a16ab2f673e77",
+  "zip_sha256": "6057ee01915867363f4759ab2d9ea81e3912e2b5b20fb018147657ab123e9f83",
+  "license": "MIT",
+  "installed_in": ".venv/Scripts/rea-aegis.exe",
+  "installedAt": "2026-12-20T07:06:36.763Z"
+}

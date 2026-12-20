@@ -1,0 +1,15 @@
+{
+  "name": "@local/aero-dsh-echo",
+  "version": "1.0.0",
+  "description": "Axiom DSH Host-only compatibility fixture — local test only",
+  "type": "module",
+  "main": "host.js",
+  "exports": {
+    ".": "./host.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

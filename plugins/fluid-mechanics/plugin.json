@@ -1,0 +1,11 @@
+{
+  "id": "fluid-mechanics",
+  "name": "流体力学",
+  "version": "1.0.0",
+  "icon": "wind",
+  "accent": "#37d4c3",
+  "description": "8 个工程流体计算器：雷诺数、圆管达西阻力、文丘里、阻力与终端速度、平板边界层、孔口出流与水力功率。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 40
+}

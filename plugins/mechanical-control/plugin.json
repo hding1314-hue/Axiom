@@ -1,0 +1,11 @@
+{
+  "id": "mechanical-control",
+  "name": "机械控制",
+  "version": "1.0.0",
+  "icon": "cpu",
+  "accent": "#8bd3ff",
+  "description": "10 个机械传动/转动/振动/轴承/PID 工具：齿轮减速、丝杠、转动动力学、弹簧阻尼、螺旋弹簧、轴承寿命、轴扭转、折算惯量、隔振传递率与 Ziegler–Nichols 初始增益。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 97
+}

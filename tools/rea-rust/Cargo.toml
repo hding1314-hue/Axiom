@@ -1,0 +1,15 @@
+[package]
+name = "rea-rust"
+version = "0.1.0"
+edition = "2021"
+description = "Fast static triage responder for the REA workflow (Axiom native tool backend)"
+license = "MIT"
+
+[[bin]]
+name = "rea-rust"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "s"
+strip = true
+lto = true

@@ -1,0 +1,338 @@
+#![dialect(Rust)]
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Box geometry adapted from Forma's make_box. See NOTICE.md.
+
+use std::io::{self, Write};
+
+struct Point {
+    x: f64,
+    y: f64,
+    z: f64,
+}
+
+fn corners(width: f64, depth: f64, z: f64) -> [Point; 4] {
+    let x = width * 0.5;
+    let y = depth * 0.5;
+    [
+        Point { x: -x, y: -y, z },
+        Point { x, y: -y, z },
+        Point { x, y, z },
+        Point { x: -x, y, z },
+    ]
+}
+
+// A streaming indexed mesh keeps memory independent of face count.
+struct Mesh {
+    out: io::BufWriter<io::Stdout>,
+    next: usize,
+}
+
+impl Mesh {
+    fn new() -> Self {
+        Self { out: io::BufWriter::with_capacity(65536, io::stdout()), next: 1 }
+    }
+
+    fn vertex(&mut self, x: f64, y: f64, z: f64) {
+        writeln!(self.out, "v {} {} {}", x, y, z).unwrap();
+        self.next += 1;
+    }
+
+    fn group(&mut self, name: &str) {
+        writeln!(self.out, "g {}", name).unwrap();
+    }
+
+    fn quad(&mut self, a: usize, b: usize, c: usize, d: usize) {
+        writeln!(self.out, "f {} {} {} {}", a,b,c,d).unwrap();
+    }
+
+    // Each directed half-edge on a shared ring is reversed by its twin.
+    fn bridge(&mut self, a: usize, b: usize, n: usize, lower_pole: bool, upper_pole: bool) {
+        for i in 0..n {
+            let q = (i+1) % n;
+            if lower_pole {
+                writeln!(self.out, "f {} {} {}", a, b+q, b+i).unwrap();
+            } else if upper_pole {
+                writeln!(self.out, "f {} {} {}", a+i, a+q, b).unwrap();
+            } else {
+                self.quad(a+i, a+q, b+q, b+i);
+            }
+        }
+    }
+
+    fn finish(mut self) {
+        self.out.flush().unwrap();
+    }
+}
+
+fn budget(rings: usize, n: usize) {
+    if rings > 8_388_608 / n { usage(); }
+}
+
+fn solid(bottom_x: f64, bottom_y: f64, top_x: f64, top_y: f64, height: f64) {
+    let mut mesh = Mesh::new();
+    let bottom = corners(bottom_x, bottom_y, -height * 0.5);
+    let top = corners(top_x, top_y, height * 0.5);
+    for ring in [bottom, top] {
+        for point in ring {
+            mesh.vertex(point.x, point.y, point.z);
+        }
+    }
+    for (name, a, b, c, d) in [
+        ("top", 5, 6, 7, 8),
+        ("bottom", 1, 4, 3, 2),
+        ("front", 1, 2, 6, 5),
+        ("back", 3, 4, 8, 7),
+        ("left", 4, 1, 5, 8),
+        ("right", 2, 3, 7, 6),
+    ] {
+        mesh.group(name);
+        mesh.quad(a,b,c,d);
+    }
+    mesh.finish();
+}
+
+// Sweep a radial profile around Z. Each pole uses one vertex.
+// Open profiles run bottom to top. Closed profiles run counterclockwise in (r,z).
+fn spin(profile: &[(f64, f64)], n: usize, closed: bool) {
+    budget(profile.len(), n);
+    let mut mesh = Mesh::new();
+    let mut starts = Vec::new();
+    let mut circle = Vec::with_capacity(n);
+    for i in 0..n {
+        let a = std::f64::consts::TAU * i as f64 / n as f64;
+        circle.push(a.sin_cos());
+    }
+
+    for &(r, z) in profile {
+        starts.push(mesh.next);
+        if r == 0.0 {
+            mesh.vertex(0.0, 0.0, z);
+        } else {
+            for &(s, c) in &circle {
+                mesh.vertex(r*c, r*s, z);
+            }
+
+        }
+    }
+    let count = profile.len();
+    for k in 0..count {
+        let j = (k+1) % count;
+        if j == 0 && !closed { break; }
+        let (a, b) = (starts[k], starts[j]);
+        let (r, z) = profile[k];
+        let (t, h) = profile[j];
+        let group = if z == h {
+            if r > t { "top" } else { "bottom" }
+        } else if closed && count == 4 && z > h && r == t {
+            "inner"
+        } else { "side" };
+        mesh.group(group);
+        mesh.bridge(a,b,n,r == 0.0,t == 0.0);
+    }
+    mesh.finish();
+}
+
+// Translate a strictly convex XY section through increasing Z stations.
+// Checking every other point against each edge also rejects star polygons.
+fn sweep(args: &[String]) {
+    let mut path = Vec::new();
+    let section = if args[1] == "extrude" {
+        if args.len() < 9 { usage(); }
+        let h = positive(&args[2]);
+        path.extend([(0.0,0.0,0.0), (0.0,0.0,h)]);
+        &args[3..]
+    } else {
+        let split = args.iter().position(|v| v == "--").unwrap_or_else(|| usage());
+        let stations = &args[split+1..];
+        if stations.len() < 6 || stations.len()%3 != 0 { usage(); }
+        let mut last = f64::NEG_INFINITY;
+        for xyz in stations.chunks_exact(3) {
+            let z = number(&xyz[2]);
+            if z <= last { usage(); }
+            path.push((number(&xyz[0]), number(&xyz[1]), z));
+            last = z;
+        }
+        &args[2..split]
+    };
+    let n = section.len()/2;
+    if section.len()%2 != 0 || !(3..=4096).contains(&n) { usage(); }
+    budget(path.len(), n);
+    let mut points: Vec<_> = section.chunks_exact(2)
+        .map(|xy| (number(&xy[0]),number(&xy[1]))).collect();
+    let mut winding = 0.0;
+    for i in 0..n {
+        let (x,y) = points[i];
+        let j = (i+1)%n;
+        let (u,v) = points[j];
+        for (k,&(a,b)) in points.iter().enumerate() {
+            if k == i || k == j { continue; }
+            let cross = (u-x)*(b-y)-(v-y)*(a-x);
+            if !cross.is_finite() || cross == 0.0 { usage(); }
+            if winding == 0.0 { winding = cross.signum(); }
+            if cross.signum() != winding { usage(); }
+        }
+    }
+    if winding < 0.0 { points.reverse(); }
+    // Translation at extreme offsets can collapse or invert small edges.
+    for &(dx,dy,_) in &path {
+        let at = |i: usize| {
+            let (x,y) = points[i%n];
+            (x+dx, y+dy)
+        };
+        for i in 0..n {
+            let (x,y) = at(i);
+            let (u,v) = at(i+1);
+            let (a,b) = at(i+2);
+            let turn = (u-x)*(b-y)-(v-y)*(a-x);
+            if !turn.is_finite() || turn <= 0.0 { usage(); }
+        }
+    }
+    let mut mesh = Mesh::new();
+    for &(dx,dy,z) in &path {
+        for &(x,y) in &points { mesh.vertex(x+dx,y+dy,z); }
+    }
+    let top = (path.len()-1)*n+1;
+    mesh.group("bottom");
+    for i in 1..n-1 { writeln!(mesh.out,"f 1 {} {}",i+2,i+1).unwrap(); }
+    mesh.group("side");
+    for a in (1..top).step_by(n) { mesh.bridge(a,a+n,n,false,false); }
+    mesh.group("top");
+    for i in 1..n-1 { writeln!(mesh.out,"f {} {} {}",top,top+i,top+i+1).unwrap(); }
+    mesh.finish();
+}
+
+fn number(s: &str) -> f64 {
+    match s.parse::<f64>() {
+        Ok(v) if v.is_finite() => v,
+        _ => usage(),
+    }
+}
+
+fn positive(s: &str) -> f64 {
+    let v = number(s);
+    if v <= 1e-9 { usage(); }
+    v
+}
+
+// Sagitta = 2*r*sin(pi/(2*n))^2. Avoid cancellation for small tolerances.
+fn segments(s: &str, min: usize, radius: f64, half: bool) -> usize {
+    let max = if half { 2048 } else { 4096 };
+    if let Some(t) = s.strip_prefix('@') {
+        let tolerance = number(t);
+        if tolerance <= 0.0 { usage(); }
+        let angle = (0.5*(tolerance/radius)).min(1.0).sqrt().asin();
+        let span = if half { std::f64::consts::PI } else { std::f64::consts::TAU };
+        let required = (span/(4.0*angle)).ceil() as usize;
+        if required > max {
+            eprintln!("Chord tolerance requires more than {} segments", max);
+            usage();
+        }
+        return required.max(min);
+    }
+    s.parse::<usize>().unwrap_or_else(|_| usage()).clamp(min, max)
+}
+
+fn curved(args: &[String]) {
+    use std::f64::consts::{PI, TAU};
+    let mut p = Vec::new();
+    match args[1].as_str() {
+        "cyl" | "cylinder" | "cone" => {
+            let cone = args[1] == "cone";
+            let k = if cone { 4 } else { 3 };
+            if args.len() != k+2 { usage(); }
+            let a = number(&args[2]);
+            let b = if cone { number(&args[3]) } else { a };
+            let z = positive(&args[k]) * 0.5;
+            if a < 0.0 || b < 0.0 || a.max(b) <= 1e-9 { usage(); }
+            p.push((0.0, -z));
+            if a > 1e-9 { p.push((a, -z)); }
+            if b > 1e-9 { p.push((b, z)); }
+            p.push((0.0, z));
+            spin(&p, segments(&args[k+1], 3, a.max(b), false), false);
+        }
+        "pipe" if args.len() == 6 => {
+            let a = positive(&args[2]);
+            let b = positive(&args[3]);
+            let z = positive(&args[4]) * 0.5;
+            if b <= 1e-6 || b >= a-1e-6 || z <= 5e-7 { usage(); }
+            spin(&[(a,-z),(a,z),(b,z),(b,-z)], segments(&args[5],6,a,false), true);
+        }
+        "sphere" if args.len() == 5 => {
+            let r = positive(&args[2]);
+            let m = segments(&args[4],3,r,true);
+            p.push((0.0,-r));
+            for i in 1..m {
+                let a = PI * i as f64 / m as f64;
+                p.push((r*a.sin(), -r*a.cos()));
+            }
+            p.push((0.0,r));
+            spin(&p, segments(&args[3],4,r,false), false);
+        }
+        "torus" if args.len() == 6 => {
+            let a = positive(&args[2]);
+            let b = positive(&args[3]);
+            if a <= b || !(a+b).is_finite() || a+b == a { usage(); }
+            let m = segments(&args[5],4,b,false);
+            for i in 0..m {
+                let angle = TAU * i as f64 / m as f64;
+                p.push((a+b*angle.cos(), b*angle.sin()));
+            }
+            spin(&p, segments(&args[4],6,a+b,false), true);
+        }
+        "revolve" if args.len() >= 7 && args.len()%2 == 1 => {
+            let mut radius = 0.0_f64;
+            let mut last = number(&args[4]);
+            p.push((0.0,last));
+            for pair in args[3..].chunks_exact(2) {
+                let r = positive(&pair[0]);
+                radius = radius.max(r);
+                let z = number(&pair[1]);
+                if p.len() > 1 && z <= last { usage(); }
+                p.push((r,z));
+                last = z;
+            }
+            p.push((0.0,last));
+            spin(&p,segments(&args[2],6,radius,false),false);
+        }
+        _ => usage(),
+    }
+}
+
+fn usage() -> ! {
+    eprintln!("Usage: sculta-rattle box WIDTH DEPTH HEIGHT");
+    eprintln!("       sculta-rattle frustum BASE_X BASE_Y TOP_X TOP_Y HEIGHT");
+    eprintln!("       cyl R H N | cone BASE_R TOP_R H N | pipe OUTER INNER H N");
+    eprintln!("       sphere R U V | torus MAJOR MINOR U V | revolve N R0 Z0 R1 Z1 ...");
+    eprintln!("       extrude H X Y ... | sweep X Y ... -- DX DY Z ...");
+    eprintln!("       Use @tolerance for arc segments");
+    eprintln!("Dimensions must be finite numbers greater than 1e-9.");
+    std::process::exit(2)
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() == 2 && args[1] == "--version" {
+        println!("sculta-rattle 0.1.0");
+        return;
+    }
+    if args.len() > 1 && matches!(args[1].as_str(), "extrude" | "sweep") { return sweep(&args); }
+    if args.len() > 1 && args[1] != "box" && args[1] != "frustum" {
+        return curved(&args);
+    }
+    let is_box = args.len() == 5 && args[1] == "box";
+    if !is_box && !(args.len() == 7 && args[1] == "frustum") {
+        usage();
+    }
+    let mut dims = [0.0; 5];
+    for i in 2..args.len() {
+        match args[i].parse::<f64>() {
+            Ok(value) if value.is_finite() && value > 1e-9 => dims[i - 2] = value,
+            _ => usage(),
+        }
+    }
+    if is_box {
+        solid(dims[0], dims[1], dims[0], dims[1], dims[2]);
+    } else {
+        solid(dims[0], dims[1], dims[2], dims[3], dims[4]);
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "structural-mechanics",
+  "name": "结构力学",
+  "version": "1.0.0",
+  "icon": "layers",
+  "accent": "#f6b96b",
+  "description": "12 个结构力学工具：轴向应力/应变、平面应力主应力、von Mises、悬臂/简支梁、Euler 压杆、薄板屈曲、薄壁压力容器、梁/板固有频率、螺栓连接与圆管截面。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 96
+}

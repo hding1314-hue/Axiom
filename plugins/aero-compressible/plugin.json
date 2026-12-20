@@ -1,0 +1,11 @@
+{
+  "id": "aero-compressible",
+  "name": "高速气动与气动热",
+  "version": "1.0.0",
+  "icon": "wind",
+  "accent": "#67e8f9",
+  "description": "8 个高速气动与气动热工具：正/斜激波、普朗特-迈耶膨胀、瑞利皮托压、驻点温度与 Sutton-Graves 热流、静稳定裕度、带阻力弹道与舵面铰链力矩。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 95
+}

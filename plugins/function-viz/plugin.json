@@ -1,0 +1,11 @@
+{
+  "id": "function-viz",
+  "name": "函数可视化（曲线 / 回归）",
+  "version": "1.0.0",
+  "icon": "chart",
+  "accent": "#7aa7ff",
+  "description": "把数学函数画成曲线、对数据做线性/多项式回归：表达式求值、最小二乘拟合、R²/RMSE 统计并画图。使用 I 盘 venv 的 matplotlib，PNG 写入工作区并在对话中显示。",
+  "author": "Axiom",
+  "builtin": false,
+  "order": 75
+}

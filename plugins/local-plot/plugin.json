@@ -1,0 +1,11 @@
+{
+  "id": "local-plot",
+  "name": "本地绘图（matplotlib）",
+  "version": "1.0.0",
+  "icon": "chart",
+  "accent": "#6fd6a8",
+  "description": "本地生成科研图表：折线图、散点图、柱状图、等值线图。使用 I 盘独立 venv 的 matplotlib，中文标注，PNG 写入工作区；无需联网。",
+  "author": "Axiom",
+  "builtin": false,
+  "order": 70
+}

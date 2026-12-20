@@ -1,0 +1,11 @@
+{
+  "id": "mission-skills",
+  "name": "航天任务技能包",
+  "version": "1.0.0",
+  "icon": "book",
+  "accent": "#9b8cff",
+  "description": "7 份按任务按需加载的领域技能：轨道力学、推进总体、气动大气、火箭 GNC、航天器系统工程、飞行试验安全与航天资料检索，含公式、流程与质量检查清单。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 20
+}

@@ -1,0 +1,11 @@
+{
+  "id": "sculta-rattle",
+  "name": "Sculta-Rattle 三维建模",
+  "version": "0.1.0",
+  "icon": "package",
+  "accent": "#8bd5ff",
+  "description": "Sculta-Rattle 0.1.0 本地三维几何引擎（Rust 兼容构建）+ FastMCP 工具桥。23 个真实模型/齿轮/法兰/轴承/弹簧/装配/截面/渲染/简化工具；每步可写工作区并做实体检查。Rattle 原生编译/证明仍属上游未完成项，本插件使用已构建的 Rust 兼容产物。",
+  "author": "Axiom · vendor Sculta-Rattle (GPL-3.0)",
+  "builtin": false,
+  "order": 65
+}

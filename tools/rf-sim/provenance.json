@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-20T03:25:00+08:00",
+  "installRoot": "aeropilot/tools/rf-sim",
+  "host": {
+    "os": "Windows x64",
+    "powershell": "pwsh (PowerShell 7)",
+    "python": "3.12.10 x64"
+  },
+  "primary": {
+    "ngspice": {
+      "version": "47",
+      "releaseDate": "2026-08-11",
+      "downloadUrl": "https://downloads.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47_64.7z",
+      "archive": "downloads/ngspice-47_64.7z",
+      "archiveBytes": 13814879,
+      "sha256": "59225971bd68cdd1199443649aa4615a9e6d684933f205ab49006a3942518f5a",
+      "executable": "ngspice-47/Spice64/bin/ngspice_con.exe",
+      "license": "Modified BSD base plus component-specific licenses; see ngspice-47/Spice64/docs/COPYING",
+      "homepage": "https://ngspice.sourceforge.io/"
+    },
+    "scikitRf": {
+      "version": "2.3.0",
+      "pypiUploaded": "2026-12-01T22:11:38.567886Z",
+      "pypiUrl": "https://pypi.org/project/scikit-rf/2.3.0/",
+      "homepage": "https://scikit-rf.org/",
+      "repository": "https://github.com/scikit-rf/scikit-rf",
+      "license": "BSD-3-Clause per PyPI metadata and classifiers; local wheel metadata points to LICENSE.txt but no standalone LICENSE file is shipped in the wheel"
+    },
+    "pythonRequirement": {
+      "version": "3.12.10",
+      "bits": 64,
+      "note": "host-provided interpreter used to create venv; not redistributed"
+    }
+  },
+  "lockFile": "requirements.lock.txt",
+  "pinnedRequirements": [
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "python-dateutil==4.0.0",
+    "scikit-rf==2.3.0",
+    "scipy==1.18.1",
+    "typing_extensions==4.16.0",
+    "tzdata==2026.6"
+  ],
+  "wheels": [
+    {
+      "filename": "numpy-2.5.5-cp312-cp312-win_amd64.whl",
+      "sha256": "919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30"
+    },
+    {
+      "filename": "pandas-3.1.2-cp312-cp312-win_amd64.whl",
+      "sha256": "32a1b598e148b8c1ea028f3dc1324dd0d8f4d2850e968151638edf6efd31c276"
+    },
+    {
+      "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+    },
+    {
+      "filename": "scikit_rf-2.3.0-py3-none-any.whl",
+      "sha256": "c94537ff37ed2e1070e632ef7520a7387645f2348b630845f6ff0647452ed4d7"
+    },
+    {
+      "filename": "scipy-1.18.1-cp312-cp312-win_amd64.whl",
+      "sha256": "5e4d44984abc0020154ea81b247adeddcc3ac5527b975ff798bd1ba0adc513c2"
+    },
+    {
+      "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    },
+    {
+      "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+    }
+  ],
+  "unpacker": {
+    "file": "downloads/7zr.exe",
+    "version": "7-Zip 26.04 (x86)",
+    "license": "Public domain",
+    "sha256": "256feca8e274e5da655e2a284fabafd9f554365eb164862089dacd4e8276d282",
+    "note": "Only used to unpack ngspice; Windows tar.exe is a fallback in the installer."
+  },
+  "verification": {
+    "command": "pwsh -NoProfile -File tools/rf-sim/install-rf-sim.ps1 -VerifyOnly",
+    "exitCode": 0,
+    "ready": true,
+    "smokePassed": true,
+    "maxAbsErrorVsClosedForm": 1.66533453693773e-16,
+    "integrationTest": "node --test tests/rf-circuit-sim.test.mjs (4 pass, 0 fail)"
+  },
+  "plugin": {
+    "path": "plugins/rf-circuit-sim",
+    "tools": [
+      "rf_engine_probe",
+      "rf_sim_guide",
+      "rf_sparam_analyze",
+      "rf_sparam_simulate",
+      "rf_circuit_ac",
+      "rf_smith_eval",
+      "rf_matching",
+      "rf_microstrip_calc"
+    ],
+    "skill": "rf-circuit-simulation"
+  }
+}

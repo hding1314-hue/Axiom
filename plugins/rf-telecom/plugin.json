@@ -1,0 +1,11 @@
+{
+  "id": "rf-telecom",
+  "name": "无线电与射频",
+  "version": "1.0.0",
+  "icon": "radio",
+  "accent": "#f9a8d4",
+  "description": "13 个无线电/射频工具：dBm 换算、FSPL、Friis 接收功率、抛物面天线、波长/天线尺寸、菲涅耳区、无线电视距、多普勒、级联 NF、接收灵敏度、VSWR 与链路余量。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 100
+}

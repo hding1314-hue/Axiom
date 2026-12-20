@@ -1,0 +1,18 @@
+{
+  "id": "de-ai-flavor",
+  "name": "去 AI 味写作",
+  "version": "1.0.0",
+  "icon": "pencil",
+  "accent": "#f0a868",
+  "description": "识别并改写“AI 腔”文本：deai_scan 用规则库+句式统计做诊断打分（中英双语，约 60 条模式），deai_verify 核对改写前后数字/单位/代码/路径/引用是否保真；配套去 AI 味写作技能与示例。",
+  "author": "Axiom",
+  "builtin": false,
+  "order": 75,
+  "skillLibraries": [
+    {
+      "id": "de-ai-flavor",
+      "title": "去 AI 味写作",
+      "description": "去 AI 腔的诊断方法、改写原则、对照示例与保真核对。"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "dsh-dsh-find-plugin",
+  "name": "dsh-find-plugin",
+  "version": "0.4.0",
+  "icon": "package",
+  "accent": "#8ab4ff",
+  "description": "Find DeepSeek Harness plugins inside the agent — live GitHub dsh-plugin topic search, ranked by stars.",
+  "author": "DSH 导入",
+  "builtin": false,
+  "order": 90,
+  "managedBy": "dsh-compat",
+  "dshCompat": {
+    "packageName": "dsh-find-plugin",
+    "sourcePath": "docs/development/evidence-2026-12-18.zip (archived: plugin-research/adapted/dsh-find-plugin)",
+    "entry": "lib/index.js",
+    "importedAt": "2026-12-18T06:03:13.157Z",
+    "note": "DSH Host-only 兼容子集：仅 tools 服务 + JSON Schema/DSH 参数 DSL；不加载 client/Web UI 或 DSH 其他服务。",
+    "sourceArchived": true
+  }
+}

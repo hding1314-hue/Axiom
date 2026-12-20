@@ -1,0 +1,11 @@
+{
+  "id": "physics-suite",
+  "name": "物理基础",
+  "version": "1.0.0",
+  "icon": "atom",
+  "accent": "#76a8ff",
+  "description": "8 个确定性物理计算器：真空抛体、牛顿定律、机械能、一维弹性碰撞、狭义相对论、弹簧质量频率、冲量平均力与匀速圆周运动。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 30
+}

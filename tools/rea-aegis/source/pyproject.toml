@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rea-aegis"
+version = "0.1.1"
+description = "Authenticated code protection, server-held logic and release verification."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "ShuaixinHuang"}]
+keywords = ["release-security", "electron", "source-maps", "reverse-engineering"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS Independent"]
+
+[project.optional-dependencies]
+dev = ["ruff==0.14.5"]
+
+[project.scripts]
+rea-aegis = "rea_aegis.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ShuaixinHuang/rea-aegis"
+Issues = "https://github.com/ShuaixinHuang/rea-aegis/issues"
+
+[tool.setuptools.packages.find]
+include = ["rea_aegis*"]
+
+[tool.setuptools.package-data]
+rea_aegis = ["assets/*.cjs"]

@@ -1,0 +1,48 @@
+{
+  "id": "aeropilot-skill-library",
+  "name": "Axiom 专项技能库",
+  "version": "1.0.0",
+  "icon": "book",
+  "accent": "#74e0c4",
+  "description": "Axiom 自编的 37 项空天工程专项技能，分为 7 个可按需启用的技能库：空天结构与热防护、先进推进与试验、飞控航电与导航、试验安全与可靠性、任务设计与回收、建模验证与系统工程、航天工程计算与设计。",
+  "author": "Axiom 本地",
+  "builtin": true,
+  "order": 85,
+  "skillLibraries": [
+    {
+      "id": "aero-structures",
+      "title": "空天结构与热防护",
+      "description": "载荷工况、薄壁稳定性、模态振动、复合材料筛选、压力容器。"
+    },
+    {
+      "id": "aero-propulsion",
+      "title": "先进推进与试验",
+      "description": "液体动力循环、固体内弹道、燃烧不稳定、喷管热结构、冲压动力。"
+    },
+    {
+      "id": "aero-avionics",
+      "title": "飞控航电与导航",
+      "description": "飞控架构、组合导航、IMU 标定、舵机选型、飞行软件 V&V。"
+    },
+    {
+      "id": "aero-test-safety",
+      "title": "试验安全与可靠性",
+      "description": "危险作业 JSA、试验就绪评审、异常调查、FMEA、构型管理。"
+    },
+    {
+      "id": "aero-mission-ops",
+      "title": "任务设计与回收",
+      "description": "任务 CONOPS、再入轨迹、回收着陆、发射窗口、航区安全。"
+    },
+    {
+      "id": "aero-assurance",
+      "title": "建模验证与系统工程",
+      "description": "不确定度、模型 V&V、需求追溯、设计评审、技术报告复核。"
+    },
+    {
+      "id": "aero-engineering-playbooks",
+      "title": "Axiom 航天工程计算与设计",
+      "description": "激波与气动热、结构强度与屈曲、机械传动、飞控与舵机、遥测、射频链路、火箭姿态控制：70 个扩展工具的配套方法与边界。"
+    }
+  ]
+}

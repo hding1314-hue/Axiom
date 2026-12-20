@@ -1,0 +1,11 @@
+{
+  "id": "rf-circuit-sim",
+  "name": "RF 电路仿真",
+  "version": "0.1.0",
+  "icon": "radio",
+  "accent": "#7dd3fc",
+  "description": "Axiom RF 电路仿真后端：官方 ngspice-47（Windows x64）+ scikit-rf 2.3.0 的离线本地工具。二端口 S 参数/噪声 .sp、AC 小信号、Touchstone .s1p/.s2p 分析、史密斯换算、L 匹配、微带线与匹配验证；只做线性小信号，不做谐波平衡/全波 EM。",
+  "author": "Axiom · ngspice-47 + scikit-rf (BSD-family OSS)",
+  "builtin": false,
+  "order": 102
+}
