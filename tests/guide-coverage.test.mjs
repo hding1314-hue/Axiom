@@ -13,7 +13,7 @@ let literal = src.slice(start + tag.length, lineEnd);
 if (literal.endsWith(';')) literal = literal.slice(0, -1);
 const guide = JSON.parse(literal);
 
-test('使用说明：7 个章节、37 张卡片，目录锚点全部存在且无重复 id', () => {
+test('使用说明：7 个章节、38 张卡片，目录锚点全部存在且无重复 id', () => {
   assert.ok(guide.length > 20000);
   assert.equal((guide.match(/<h2 class="guide-part"/g) || []).length, 7);
   assert.ok((guide.match(/<article class="guide-card"/g) || []).length >= 30);
@@ -39,7 +39,7 @@ test('使用说明：覆盖 0.5.2 新能力、工程插件、可靠性功能与�
     'TurnNavigator', '轮次导航', '证据报告', 'sk-...', 'Bearer', '全局搜索', '快照', '差异', '清理本会话快照',
     '本地自检与备份', 'SHA-256', '自动备份策略', '1–168', '1–100',
     '上下文压缩', 'billion-context', '本地 Ollama', 'GitHub', '多会话协作', 'DSH Host-only', 'DSH 历史',
-    '42 个本地确定性计算器', '16 个技能库、62 项技能', '24 个本地插件', '184 个工具', '回复排版与代码块', '总回答未标明的本轮图片', 'AGENTS.md', 'REA-rust', 'rea_rust_analyze', 'rea_inspect_artifact', 'rea_status', 'rea_aegis_audit', 'REA 逆向工程本体', 'fallbackRequired', '--no-retain', 'Dots 监督', '独立插件', '监督中心', '设为监督', '基本功能完善、无明显 bug、可正常使用', '不会自动批准工具调用', '连续 3 次审查失败'
+    '42 个本地确定性计算器', '17 个技能库、70 项技能', '25 个本地插件', '194 个工具', '回复排版与代码块', '总回答未标明的本轮图片', 'AGENTS.md', 'REA-rust', 'rea_rust_analyze', 'rea_inspect_artifact', 'rea_status', 'rea_aegis_audit', 'REA 逆向工程本体', 'fallbackRequired', '--no-retain', 'Dots 监督', '独立插件', '监督中心', '设为监督', '基本功能完善、无明显 bug、可正常使用', '不会自动批准工具调用', '连续 3 次审查失败'
   ];
   for (const item of required) assert.ok(guide.includes(item), 'guide missing coverage: ' + item);
   assert.ok(guide.includes('8 个预置') && guide.includes('模型与供应商'));

@@ -1,0 +1,18 @@
+{
+  "id": "flight-control-advanced",
+  "name": "飞控与姿态进阶",
+  "version": "1.0.0",
+  "icon": "gauge",
+  "accent": "#60a5fa",
+  "description": "10 个飞控/火箭姿态稳定性与权限校核工具 + 8 份原创深度方法技能：开环频响裕度、TVC 角加速度/速率权限、液体晃振、RCS 脉冲步进、推力偏心配平、采样相位预算、饱和描述函数与超前校正。",
+  "author": "Axiom",
+  "builtin": true,
+  "order": 97,
+  "skillLibraries": [
+    {
+      "id": "flight-control-playbooks",
+      "title": "飞控与火箭姿态设计",
+      "description": "面向运载火箭与可回收飞行器的原创方法：需求/模式、TVC 增益调度、气动静稳、姿态确定、结构模态/晃振、控制分配、再入着陆与 V&V。"
+    }
+  ]
+}

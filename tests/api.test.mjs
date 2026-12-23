@@ -7,7 +7,7 @@ import path from 'node:path';
 import { startTestServer, waitFor } from './helpers.mjs';
 
 // Dots is an optional companion plugin in its own repository; count it only when present.
-const EXPECTED_PLUGINS = 23 + (fs.existsSync(path.join(import.meta.dirname, '..', 'plugins', 'axiom-dots', 'plugin.json')) ? 1 : 0);
+const EXPECTED_PLUGINS = 24 + (fs.existsSync(path.join(import.meta.dirname, '..', 'plugins', 'axiom-dots', 'plugin.json')) ? 1 : 0);
 
 function walkFiles(dir) {
   const out = [];
@@ -29,8 +29,8 @@ test('HTTP API：bootstrap、计算器校验、加密密钥闭环、插件与工
     const aero = r.data.tools.filter(t => t.pluginId === 'aerospace-core');
     assert.equal(aero.length, 10);
     assert.equal(r.data.tools.filter(t => t.name.startsWith('aero_')).length, 26);
-    assert.equal(r.data.tools.length, 184);
-    assert.equal(r.data.skills.length, 62);
+    assert.equal(r.data.tools.length, 194);
+    assert.equal(r.data.skills.length, 70);
     assert.equal(r.data.plugins.length, EXPECTED_PLUGINS);
     for (const prefix of ['phys_', 'fluid_', 'thermo_']) assert.equal(r.data.tools.filter(t => t.name.startsWith(prefix)).length, 8);
     assert.ok(r.data.plugins.every(p => p.enabled === true));
@@ -86,11 +86,11 @@ test('HTTP API：bootstrap、计算器校验、加密密钥闭环、插件与工
 
     r = await s.call('/api/plugins/mission-skills', { method: 'PATCH', body: { enabled: false } });
     assert.equal(r.status, 200);
-    assert.equal(r.data.skills.length, 55);
-    assert.equal(r.data.tools.length, 184);
+    assert.equal(r.data.skills.length, 63);
+    assert.equal(r.data.tools.length, 194);
     r = await s.call('/api/plugins/mission-skills', { method: 'PATCH', body: { enabled: true } });
     assert.equal(r.status, 200);
-    assert.equal(r.data.skills.length, 62);
+    assert.equal(r.data.skills.length, 70);
     r = await s.call('/api/skills/orbital-mechanics');
     assert.equal(r.status, 200);
     assert.match(r.data.content, /轨道|轨道力学/);

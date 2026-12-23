@@ -18,8 +18,8 @@ test('主题与技能库设置：持久化、原子校验、只启用所选库�
     const boot = (await t.call('/api/bootstrap')).data;
     assert.equal(boot.settings.theme, 'dark');
     assert.equal(boot.settings.skillLibraries.selected, null);
-    assert.equal(boot.skills.length, 62);
-    assert.equal(boot.skillLibraryCatalog.length, 16);
+    assert.equal(boot.skills.length, 70);
+    assert.equal(boot.skillLibraryCatalog.length, 17);
     const prop = boot.skillLibraryCatalog.find(x => x.id === 'aero-propulsion');
     assert.ok(prop); assert.equal(prop.skillCount, 5); assert.equal(prop.skills.length, 5);
     assert.equal(boot.skillLibraryCatalog.find(x => x.id === 'mission-skills').skillCount, 7);
@@ -64,7 +64,7 @@ test('主题与技能库设置：持久化、原子校验、只启用所选库�
 
     r = await t.call('/api/settings', { method: 'PATCH', body: { skillLibraries: { selected: null } } });
     assert.equal(r.status, 200); assert.equal(r.data.settings.skillLibraries.selected, null);
-    assert.equal(filterSkillsForSettings(t.runtime.pluginManager.listSkills(), t.runtime.settingsStore.get()).length, 62);
+    assert.equal(filterSkillsForSettings(t.runtime.pluginManager.listSkills(), t.runtime.settingsStore.get()).length, 70);
     r = await t.call('/api/settings', { method: 'PATCH', body: { skillLibraries: { selected: 'aero-propulsion' } } });
     assert.equal(r.status, 400);
   } finally { await t.close(); }

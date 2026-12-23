@@ -1,28 +1,28 @@
 # 界面截图索引
 
-主 [README](../../README.md) 的图注和验证说明是这些图的正式来源。本目录只有文档截图，不参与程序运行；当前共 136 张 PNG。
+主 [README](../../README.md) 的图注和验证说明是这些图的正式来源。本目录只有文档截图，不参与程序运行；当前共 138 张 PNG。
 
 | 目录 | 张数 | 内容 |
 |---|---:|---|
-| `overview/` | 14 | 首页、浅色首页、技能页、插件页、Sculta-Rattle 插件页、Token 账本、绘图示例、网页内嵌起始页/错误态/手机 |
+| `overview/` | 15 | 首页、浅色首页、技能页、插件页、Sculta-Rattle 插件页、Token 账本、绘图示例、网页内嵌起始页/错误态/手机 |
 | `calculator/` | 6 | 浮窗计算器、选择器、结果、浅色与手机宽度 |
-| `settings/` | 48 | 设置：模型/DeepSeek、权限、本地模型、审计、协作、技能库、GitHub、余额、上下文压缩、使用说明、圆形 i 提示、输出偏好悬停卡片 |
+| `settings/` | 49 | 设置：模型/DeepSeek、权限、本地模型、审计、协作、技能库、GitHub、余额、上下文压缩、使用说明、圆形 i 提示、输出偏好悬停卡片 |
 | `chat/` | 63 | 快捷指令、快捷四项（目标/计划/反馈）、文件选择入口、拖放/粘贴附件、DSH 导入会话、侧栏预览、无头像对话 |
 | `workspace/` | 5 | 工作区浏览、分类、编辑与手机宽度 |
 
 ## 完整文件列表
 
-### overview/ (14)
+### overview/ (15)
 
-`home.png` · `light-home.png` · `skills.png` · `plugins.png` · `plugins-expanded.png` · `plugins-expanded-rf.png` · `plugins-sculta.png` · `chat-usage.png` · `plot-demo.png` · `web-start-light.png` · `web-error-light.png` · `web-start-dark.png` · `web-mobile-light.png` · `plugins-rea.png`
+`home.png` · `light-home.png` · `skills.png` · `plugins.png` · `plugins-expanded.png` · `plugins-expanded-rf.png` · `plugins-sculta.png` · `chat-usage.png` · `plot-demo.png` · `web-start-light.png` · `web-error-light.png` · `web-start-dark.png` · `web-mobile-light.png` · `plugins-rea.png` · `plugins-flight-advanced.png`
 
 ### calculator/ (6)
 
 `calc-window.png` · `calc-picker.png` · `calc-result.png` · `calc-window-light.png` · `calc-picker-light.png` · `calc-mobile.png`
 
-### settings/ (48)
+### settings/ (49)
 
-`settings.png` · `settings-deepseek.png` · `settings-permissions.png` · `settings-local.png` · `settings-audit.png` · `settings-collab.png` · `settings-custom.png` · `settings-custom-light.png` · `settings-skills.png` · `settings-skills-filtered.png` · `settings-github.png` · `settings-github-repos-test.png` · `light-skills.png` · `balance-settings.png` · `context-compression.png` · `context-compression-mobile.png` · `settings-guide.png` · `settings-guide-mobile.png` · `settings-info.png` · `settings-info-open.png` · `settings-info-mobile.png` · `settings-info-title.png` · `settings-info-title-open.png` · `settings-info-title-mobile.png` · `settings-skills-expanded.png` · `settings-rust-off.png` · `settings-rust-on.png` · `settings-rust-mobile.png` · `settings-rattle-off.png` · `settings-rattle-on.png` · `settings-rattle-mobile.png` · `pref-tip-rust.png` · `pref-tip-rattle.png` · `pref-tip-rattle-dark.png` · `pref-tip-mobile.png` · `pref-tip-keyboard.png` · `settings-tabs-scroll.png` · `settings-anthropic-native.png` · `settings-anthropic-custom.png` · `settings-anthropic-mobile.png` · `settings-other-providers.png` · `settings-guide-full-top.png` · `settings-guide-full-model.png` · `settings-guide-full-plugins.png` · `settings-guide-full-safety.png` · `settings-guide-full-mobile.png` · `settings-guide-full-rea.png` · `settings-guide-full-dots.png`
+`settings.png` · `settings-deepseek.png` · `settings-permissions.png` · `settings-local.png` · `settings-audit.png` · `settings-collab.png` · `settings-custom.png` · `settings-custom-light.png` · `settings-skills.png` · `settings-skills-filtered.png` · `settings-github.png` · `settings-github-repos-test.png` · `light-skills.png` · `balance-settings.png` · `context-compression.png` · `context-compression-mobile.png` · `settings-guide.png` · `settings-guide-mobile.png` · `settings-info.png` · `settings-info-open.png` · `settings-info-mobile.png` · `settings-info-title.png` · `settings-info-title-open.png` · `settings-info-title-mobile.png` · `settings-skills-expanded.png` · `settings-rust-off.png` · `settings-rust-on.png` · `settings-rust-mobile.png` · `settings-rattle-off.png` · `settings-rattle-on.png` · `settings-rattle-mobile.png` · `pref-tip-rust.png` · `pref-tip-rattle.png` · `pref-tip-rattle-dark.png` · `pref-tip-mobile.png` · `pref-tip-keyboard.png` · `settings-tabs-scroll.png` · `settings-anthropic-native.png` · `settings-anthropic-custom.png` · `settings-anthropic-mobile.png` · `settings-other-providers.png` · `settings-guide-full-top.png` · `settings-guide-full-model.png` · `settings-guide-full-plugins.png` · `settings-guide-full-safety.png` · `settings-guide-full-mobile.png` · `settings-guide-full-rea.png` · `settings-guide-full-dots.png` · `settings-guide-full-fcx.png`
 
 ### chat/ (63)
 
@@ -54,3 +54,5 @@
 - 0.5.6 新增 `chat/message-window-gate.png`、`message-window-tail.png`、`message-window-bounded.png`、`message-window-search-jump.png`、`message-window-new-tail.png`，来自 0.5.6 长对话窗口化隔离 E2E 沙盒（750 条合成原始消息，非正式会话）。0.5.6 代码仅前端渲染窗口化，后端数据与旧消息保留。
 
 - 0.5.6 正式实例截图含本机另装且未跟踪的 `lceda-layout-skill`（页面显示 25 插件/64 技能/17 库）；Axiom 官方核心为 24 插件/62 技能/16 库。
+
+- 0.5.7 正式实例重拍：`overview/home.png`、`light-home.png`、`plugins.png`、`workspace/workspace.png`、`settings/settings.png`；重拍 `settings/settings-guide-full-{top,model,plugins,safety,dots,rea,mobile}.png` 为 38 卡 / 7 章 / 7 目录（新增 `settings-guide-full-fcx.png`），并新增 `overview/plugins-flight-advanced.png`（飞控与姿态进阶卡片，10 工具 + 8 技能）。0.5.7 官方（含 Dots）统计为 25 插件 / 194 工具 / 70 技能 / 17 库；本机另有两个用户自行安装的未跟踪插件（`lceda-layout-skill`、`dsh-axiom-eda`），所以正式截图显示 **27 插件 / 197 工具 / 72 技能 / 18 库**（首页/设置/插件页是含这两项的实机状态）。

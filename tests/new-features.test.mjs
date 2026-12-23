@@ -147,7 +147,7 @@ test('GitHub 原生集成：匿名只读、DPAPI 保存 Token、仓库/Issue 工
   try {
     const boot = await s.call('/api/bootstrap');
     const ghNames = ['github_search_repositories','github_get_repository','github_list_issues','github_get_file','github_create_issue','github_create_or_update_file'];
-    assert.equal(boot.data.tools.length, 184);
+    assert.equal(boot.data.tools.length, 194);
     for (const n of ghNames) assert.ok(boot.data.tools.some(t => t.name === n), '缺少 GitHub 工具 ' + n);
     assert.equal(boot.data.settings.github.hasKey, false);
     let r = await s.call('/api/settings', { method: 'PATCH', body: { github: { apiBaseUrl: fake.base, enabled: true } } });

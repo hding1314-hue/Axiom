@@ -9,7 +9,7 @@ import { startTestServer, ROOT } from './helpers.mjs';
 import { createRuntime } from '../server/app.mjs';
 
 const TARGET = 'vendor/sculta-rattle/build/sculta-rattle.exe';
-const EXPECTED_PLUGINS = 23 + (fs.existsSync(path.join(import.meta.dirname, '..', 'plugins', 'axiom-dots', 'plugin.json')) ? 1 : 0);
+const EXPECTED_PLUGINS = 24 + (fs.existsSync(path.join(import.meta.dirname, '..', 'plugins', 'axiom-dots', 'plugin.json')) ? 1 : 0);
 const EXPECTED_SHA = '08ba67d8f0f8188a6d1d7a5650ef7828933c0601fee1e4d4f3d47965d1afac3c';
 
 async function isolateRoot() {
@@ -21,14 +21,14 @@ function rootCtx(runtime, extra = {}) {
   return { appRoot: ROOT, workspacePath: ROOT, plugins: runtime.pluginManager, sandbox: false, ...extra };
 }
 
-test(`REA 插件注册：${EXPECTED_PLUGINS}插件/184工具/62技能/16库，REA 三工具只读 + 独立技能`, async () => {
+test(`REA 插件注册：${EXPECTED_PLUGINS}插件/194工具/70技能/17库，REA 三工具只读 + 独立技能`, async () => {
   const t = await startTestServer();
   try {
     const boot = (await t.call('/api/bootstrap')).data;
     assert.equal(boot.plugins.length, EXPECTED_PLUGINS);
-    assert.equal(boot.tools.length, 184);
-    assert.equal(boot.skills.length, 62);
-    assert.equal(boot.skillLibraryCatalog.length, 16);
+    assert.equal(boot.tools.length, 194);
+    assert.equal(boot.skills.length, 70);
+    assert.equal(boot.skillLibraryCatalog.length, 17);
     const p = boot.plugins.find(x => x.id === 'rea');
     assert.ok(p && p.enabled === true, 'rea 插件应已加载并启用');
     const names = boot.tools.filter(x => x.pluginId === 'rea').map(x => x.name).sort();

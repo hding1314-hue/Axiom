@@ -10,8 +10,8 @@ test('domain skills 0.4.17: Axiom engineering playbooks cover all 70 extended to
   const t = await startTestServer();
   try {
     const boot = (await t.call('/api/bootstrap')).data;
-    assert.equal(boot.skills.length, 62);
-    assert.equal(boot.skillLibraryCatalog.length, 16);
+    assert.equal(boot.skills.length, 70);
+    assert.equal(boot.skillLibraryCatalog.length, 17);
     const lib = boot.skillLibraryCatalog.find(x => x.id === 'aero-engineering-playbooks');
     assert.ok(lib); assert.equal(lib.title, 'Axiom 航天工程计算与设计'); assert.equal(lib.skillCount, 7);
     assert.deepEqual(lib.skills.map(s => s.name).sort(), ['compressible-aerodynamics-heat', 'flight-control-actuator-sizing', 'mechanical-drive-dynamics', 'rf-link-antenna-engineering', 'rocket-attitude-tvc-rcs', 'structural-strength-stability', 'telemetry-data-integrity']);
@@ -26,7 +26,7 @@ test('domain skills 0.4.17: Axiom engineering playbooks cover all 70 extended to
     const b2 = (await t.call('/api/bootstrap')).data;
     const lib2 = b2.skillLibraryCatalog.find(x => x.id === 'aero-engineering-playbooks');
     assert.equal(lib2.skillCount, 7);
-    assert.equal(t.runtime.pluginManager.listSkills().length, 62);
+    assert.equal(t.runtime.pluginManager.listSkills().length, 70);
     assert.equal(b2.skills.filter(s => s.library === 'aero-engineering-playbooks').length, 7);
   } finally { await t.close(); }
 });

@@ -9,8 +9,8 @@ import { startTestServer, makeTempDir } from './helpers.mjs';
 
 const FIXTURE = path.join(import.meta.dirname, 'fixtures', 'dsh-host-echo');
 // Dots is optional (distributed separately); the Axiom-only checkout has one fewer plugin.
-const BASE_PLUGINS = 23 + (fs.existsSync(path.join(import.meta.dirname, '..', 'plugins', 'axiom-dots', 'plugin.json')) ? 1 : 0);
-const assertBase = (b) => { assert.equal(b.plugins.length, BASE_PLUGINS); assert.equal(b.tools.length, 184); };
+const BASE_PLUGINS = 24 + (fs.existsSync(path.join(import.meta.dirname, '..', 'plugins', 'axiom-dots', 'plugin.json')) ? 1 : 0);
+const assertBase = (b) => { assert.equal(b.plugins.length, BASE_PLUGINS); assert.equal(b.tools.length, 194); };
 
 function variant(temp, name, mutate) {
   const dir = path.join(temp, name); fs.cpSync(FIXTURE, dir, { recursive: true });
@@ -39,7 +39,7 @@ test('DSH Host-only 兼容层：目录/tgz 导入、参数 DSL 转换、工具�
     const p = bootAfter.data.plugins.find(x => x.id === install.data.pluginId);
     assert.ok(p); assert.equal(p.managedBy, 'dsh-compat'); assert.equal(p.enabled, true);
     assert.equal(p.dshCompat.packageName, '@local/aero-dsh-echo');
-    assert.equal(bootAfter.data.skills.length, 62); assert.equal(bootAfter.data.tools.length, 185);
+    assert.equal(bootAfter.data.skills.length, 70); assert.equal(bootAfter.data.tools.length, 195);
     const tool = t.runtime.agent.getTool('dsh_echo_probe'); assert.ok(tool);
     const value = await tool.handler({ text: 'Aero', repeat: 2 }, { appRoot: t.sandbox.appRoot, workspacePath: t.sandbox.tmp, plugins: t.runtime.pluginManager });
     assert.deepEqual(value, { echo: 'Aero | Aero', via: 'dsh-host-fixture' });
@@ -48,7 +48,7 @@ test('DSH Host-only 兼容层：目录/tgz 导入、参数 DSL 转换、工具�
     const dup = await t.call('/api/dsh/install', { method: 'POST', body: { sourcePath: FIXTURE } });
     assert.equal(dup.status, 400, dup.text); assert.equal(dup.data.code, 'dsh_compat_load_failed');
     assert.match(dup.data.error, /工具名与其他插件冲突/);
-    let afterDup = await t.call('/api/bootstrap'); assert.equal(afterDup.data.plugins.length, BASE_PLUGINS + 1); assert.equal(afterDup.data.tools.length, 185);
+    let afterDup = await t.call('/api/bootstrap'); assert.equal(afterDup.data.plugins.length, BASE_PLUGINS + 1); assert.equal(afterDup.data.tools.length, 195);
     assert.equal(fs.existsSync(path.join(t.sandbox.appRoot, 'plugins', 'dsh-aero-dsh-echo-2')), false, '失败导入的目录应被清理');
 
     const removed = await t.call('/api/dsh/remove', { method: 'POST', body: { pluginId: 'dsh-aero-dsh-echo' } });
@@ -62,7 +62,7 @@ test('DSH Host-only 兼容层：目录/tgz 导入、参数 DSL 转换、工具�
     assert.equal(tf.status, 0, tf.stderr);
     const installTgz = await t.call('/api/dsh/install', { method: 'POST', body: { sourcePath: tgz } });
     assert.equal(installTgz.status, 201, installTgz.text); assert.equal(installTgz.data.pluginId, 'dsh-aero-dsh-echo');
-    assert.equal(installTgz.data.tools.length, 185); assert.equal(installTgz.data.tools.filter(x => x.name === 'dsh_echo_probe').length, 1);
+    assert.equal(installTgz.data.tools.length, 195); assert.equal(installTgz.data.tools.filter(x => x.name === 'dsh_echo_probe').length, 1);
     const remove2 = await t.call('/api/dsh/remove', { method: 'POST', body: { pluginId: 'dsh-aero-dsh-echo' } });
     assert.equal(remove2.status, 200); assertBase((await t.call('/api/bootstrap')).data);
 

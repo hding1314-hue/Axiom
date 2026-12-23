@@ -21,7 +21,7 @@ test('Sculta-Rattle 插件：加载 24 个工具与独立技能库（无需联�
     assert.equal(sc.find(x => x.name === 'sculta_guide').risk, 'read');
     assert.equal(sc.find(x => x.name === 'sculta_box').risk, 'write');
     for (const x of sc) assert.ok(x.description.includes('Sculta-Rattle'), x.name);
-    assert.equal(boot.tools.length, 184);
+    assert.equal(boot.tools.length, 194);
     const lib = boot.skillLibraryCatalog.find(x => x.id === 'sculta-rattle');
     assert.ok(lib); assert.equal(lib.skillCount, 1);
     const skill = boot.skills.find(x => x.name === 'sculta-rattle-3d-modeling');

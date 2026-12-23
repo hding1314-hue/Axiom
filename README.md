@@ -13,14 +13,14 @@
 
 **为什么用它**
 
-- **有计算**：42 个本地确定性工程计算器；184 个工具覆盖航空、航天及数理&工科，关键计算不是让模型凭印象心算。
+- **有计算**：42 个本地确定性工程计算器；194 个工具覆盖航空、航天及数理&工科，关键计算不是让模型凭印象心算。
 - **有依据**：工具记录、证据报告、快照与账本可回查；写文件前自动留快照，错误可以撤销。
 - **本地优先**：会话、文件、密钥留在本机；API Key 用 Windows DPAPI 加密，高风险工具按权限与规则审批。
-- **可扩展**：24 个本地插件、62 项领域技能（16 个可启用技能库）；支持 DeepSeek、OpenAI、Claude、Gemini 与本地 Ollama，可选装独立 Dots 监督插件。
+- **可扩展**：25 个本地插件、70 项领域技能（17 个可启用技能库）；支持 DeepSeek、OpenAI、Claude、Gemini 与本地 Ollama，可选装独立 Dots 监督插件。
 
 重要工程结论仍需由你结合数据和试验复核；它不替代有资质的工程评审或适航/安全认证。
 
-![Axiom · Aerospace Special Edition 首页 v0.5.6](docs/screenshots/overview/home.png)
+![Axiom · Aerospace Special Edition 首页 v0.5.7](docs/screenshots/overview/home.png)
 
 > 🎯 **定位**：航空航天是主线，数理与工科通用是底座。详见 [Axiom 软件介绍与对比说明](docs/Axiom-软件介绍与对比说明-2026-12-20.md)。
 >
@@ -30,10 +30,18 @@
 >
 > ⬇️ **下载**：[Axiom v0.5.5 · Windows x64 便携版](https://github.com/hding1314-hue/Axiom/releases/tag/v0.5.5)（`Axiom-0.5.5.zip`，约 669 MB）。解压后双击 `start.cmd`，自带运行依赖。源码用于审计、开发和自行构建。
 
-**当前版本 v0.5.6**：184 个工具 · 24 个本地插件（官方核心） · 62 项领域技能（官方核心）。最近更新：**0.5.6 长对话窗口化渲染**——默认只挂最新 120 条并按轮次分页，解决数千条消息时的卡顿（见下）。0.5.5 新增独立 Dots 监督插件与通用 SupervisorHost 接口；0.5.4 新增 REA / REA-rust 逆向分诊；0.5.3 重写内置使用说明；0.5.2 支持 Anthropic 原生协议与更多供应商；0.5.1–0.4.28 补齐证据报告、快照、搜索、自检备份、工程插件与技能库。逐项细节和验证记录见下方版本章节。
+**当前版本 v0.5.7**：194 个工具 · 25 个本地插件（官方核心） · 70 项领域技能（官方核心）。最近更新：**0.5.7 飞控与姿态进阶插件**——10 个频域/执行器/晃振/采样/误差/校正工具 `fcx_*` + 8 项「飞控与火箭姿态设计」技能，并补强内置使用说明（38 卡）。0.5.6 长对话窗口化渲染：默认只挂最新 120 条并按轮次分页，解决数千条消息时的卡顿（见下）。0.5.5 新增独立 Dots 监督插件与通用 SupervisorHost 接口；0.5.4 新增 REA / REA-rust 逆向分诊；0.5.3 重写内置使用说明；0.5.2 支持 Anthropic 原生协议与更多供应商；0.5.1–0.4.28 补齐证据报告、快照、搜索、自检备份、工程插件与技能库。逐项细节和验证记录见下方版本章节。
 
-> 注：本机 0.5.6 正式截图包含另装且未跟踪的 `lceda-layout-skill`，所以首页显示 **25 插件 / 64 技能 / 17 库**；官方核心仍是 24 插件 / 62 技能 / 16 库。0.5.6 尚未重新打包上传，GitHub 最新 Release 仍为 v0.5.5。
+> 注：本机 0.5.7 正式截图包含用户自行安装且未跟踪的两个插件 `lceda-layout-skill` 与 `dsh-axiom-eda`，所以首页显示 **27 插件 / 197 工具 / 72 技能 / 18 库**；官方核心（含可选 Dots）是 **25 插件 / 194 工具 / 70 技能 / 17 技能库**。不使用 Dots 时再少 1 个可选插件（其技能随插件不加载）。0.5.6 和 0.5.7 尚未重新打包上传，GitHub 最新 Release 仍为 v0.5.5。
 
+
+## 0.5.7 新增：飞控与姿态进阶插件（10 工具 + 8 项原创技能）
+
+- **定位**：新增内置本地插件 `plugins/flight-control-advanced`（`id=flight-control-advanced`，`name=飞控与姿态进阶`，`v1.0.0`，纯本地 JS、无新增依赖），10 个工具全部是 `risk=read`、`category=飞行控制`，只做确定性工程估算，不改文件、不联网、不调用模型。
+- **10 个工具**：`fcx_loop_margins`（连续 SISO 开环 Bode 稳定裕度：升幂 N/D、线性扫频 4000 点、0dB 穿越相位裕度与 −180° 相位穿越增益裕度、最小裕度与适用范围）；`fcx_slosh_mode`（圆柱贮箱一阶/前 3 阶液体晃振 λ=1.8412/5.3314/8.5363，ω²=λg/R·tanh(λh/R)，给定控制带宽给晃振/控制频率比）；`fcx_rcs_pulse_step`（等宽冷气脉冲总冲量/角冲量/角加速度/Δω/脉冲期间转角，可选质量给 ΔV）；`fcx_thrust_offset_trim`（推力线偏 e、力臂 L 的干扰力矩与所需摆角 asin(e/L)、是否超最大摆角，以及角加速度提示）；`fcx_tvc_rate_authority`（F、臂长 L、转动惯量 I、最大摆角与摆动速率→最大侧向力 F·sinδ、控制力矩 F·L·sinδ、角加速度、角加速度变化率与推力余弦损失）；`fcx_mode_separation`（控制带宽/一阶弯曲/执行器带宽比与 tight/marginal/more-separated 分档提醒）；`fcx_saturation_equivalent_gain`（正弦输入限幅描述函数 N(A) 与等效增益衰减 dB）；`fcx_sample_period_budget`（给频率、允许相位滞后与额外延迟拍数→最大采样周期/采样率与所选周期相位滞后）；`fcx_attitude_error_budget_rss`（姿态误差源 σ 的 RSS、最坏和、主导项与方差贡献）；`fcx_lead_compensator`（给定相位提升、中心频率、直流增益→α、零点/极点频率、时间常数、中心和高频增益）。
+- **8 项原创设计技能**（`skillLibraries` id=`flight-control-playbooks`，标题「飞控与火箭姿态设计」）：`flight-control-requirements.md`、`launch-vehicle-tvc-control.md`、`aerodynamic-stability-fin-sizing.md`、`attitude-determination-sensor-fusion.md`、`flex-modes-slosh-filter-design.md`、`control-allocation-tvc-rcs.md`、`reusable-reentry-landing-guidance.md`、`flight-control-vv-hil-safety.md`。覆盖需求与模式、运载火箭 TVC 增益调度、气动静稳与舵面、IMU/融合/NIS、弯曲/晃振/notch、TVC+RCS 控制分配、再入着陆、V&V/HIL 安全；每个都引用对应 `fcx_*` 与已有 `fcs_*`/`att_*`/`tvc_*` 工具。
+- **修复与限制**：`fcx_loop_margins` 首版相角穿越只枚举 `−π+2πk` 且 k 上下界取错导致可能漏检，已改为从 `(−π,π]` 展开（并补足相位卷绕）；扫频遇到近似极点（响应 dB >500）或精确零点（<−500）现在直接报中文错误，不再输出虚假裕度穿越。其余工具只给一阶/线性/常系数工程估算（不含气动耦合、结构柔性闭环、多轴饱和、实时性影响），不作认证或飞行软件。
+- **验证（0.5.7）**：新增 `tests/flight-control-advanced.test.mjs` 12 项（注册契约与工具/技能/库元数据；`loopMargins` 已知三阶 K=1/K=10、积分对象、相位穿越与边界/极点报错；其余 9 个工具解析核对和输入校验）。全量 `node --test tests/*.test.mjs` **164 tests / 164 pass / 0 fail**（临时移出两个用户未跟踪插件后运行并原样恢复）、`npm run check` 通过。使用说明新增 `guide-fcx`（7 章 38 卡，GUIDE 32409 字符），`tests/guide-coverage.test.mjs` 4/4 pass；没有调用真实模型。
 
 ## 0.5.6 新增：长对话窗口化渲染（性能修复）
 
@@ -389,20 +397,20 @@ npm run start:web            # 可选：仅 HTTP API + 浏览器开发模式（�
 - **输入快捷指令菜单**：输入框输入 `/` 或点 `+` 打开；根面板现提供 文件 / 选择文件 / 目标 / 计划 / 反馈 五项，模型与权限仍可在顶部选择；详见「0.4.25」「0.4.26」。
 - **预览面板（多标签、可拉伸）**：点对话页右上「预览」或助手轮末文件卡，在右侧只读查看文本、Markdown 与程序源码；Markdown 可切渲染/源码，源码带行号与高亮，超 500 行可继续读取。v0.4.11 起预览面板支持多标签（文件与内嵌网页共用，点右上「网页」打开网页标签），拖左边缘手柄可调宽度，预览与工程计算器互斥呈现。详见「0.4.11 新增」。
 - **工程计算器**：对话页右侧默认展开的浮窗，不经过模型、不联网的 42 个确定性计算器；表单由每个工具的 JSON Schema 生成。按住标题栏拖动整个窗口，↺ 归位，× 收起；窗口选择器支持搜索与分类筛选；顶部「计算器」按钮可重新打开。详见「0.4.0 新增内容」。
-- **插件**：查看/开关 23 个本地插件（含自编技能库、函数可视化、DSH 兼容插件、0.4.15 的 7 个航天工程插件、Sculta-Rattle 三维建模、RF 电路仿真、立创EDA专业版、工程技能包和 REA 逆向工程本体）、导入 DSH Host-only 插件、查看 184 个工具清单。
+- **插件**：查看/开关 25 个本地插件（含自编技能库、函数可视化、DSH 兼容插件、Sculta-Rattle 三维建模、RF 电路仿真、立创EDA专业版、工程技能包、REA 逆向工程本体，以及 0.5.7 的飞控与姿态进阶插件）、导入 DSH Host-only 插件、查看 194 个工具清单。
 - **工作区**：文件树（默认可相对/绝对路径或 `..`）、文本预览、PNG/JPG 图片预览、新建/接入本地目录。
 - **设置**：9 个页签
   1. **模型与供应商**：8 个预置（演示/DeepSeek/OpenAI/本地 Ollama/Anthropic 原生 Messages/Gemini/OpenRouter/Kimi）、自定义 OpenAI 兼容或 Anthropic 端点、API Key 的 DPAPI 加密保存、默认模型、全局运行参数与代理；
-  2. **安全与权限**：工作区路径沙箱开关（默认未勾选）、敏感文件保护、命令防护正则、184 个工具的授权矩阵；
-  3. **领域技能**：16 个技能库多选、全选/全不选、62 项技能的阅读器（按库分组）；
+  2. **安全与权限**：工作区路径沙箱开关（默认未勾选）、敏感文件保护、命令防护正则、194 个工具的授权矩阵；
+  3. **领域技能**：17 个技能库多选、全选/全不选、70 项技能的阅读器（按库分组）；
   4. **本地模型**：Ollama 地址、模型、temperature、超时、生成 token 上限、刷新连接、手动试用；
   5. **GitHub**：开关、API 地址、DPAPI 加密 Token、验证状态、最近仓库；
   6. **多会话协作**：总开关、选择加入协作组的会话、当前文件占用租约、共享文件索引、刷新、清空共享索引；
   7. **界面与自定义**：助手名称、5 种强调色、界面背景（深空夜色/浅色纸感）、界面字体大小（70%–180%）、附加系统指令、可选首页快捷问题；
   8. **审计日志**：工具与审批事件的最近 120 条本地记录、详情、刷新、清空；
-  9. **使用说明**：离线快速上手 3 步、10 张主题卡（输入快捷指令、附件、预览/网页、计算器、权限、用量缓存、工作区、模型/Key、DSH 历史、界面自定义）、键位速查与相关设置直达。
+  9. **使用说明**：离线快速上手 3 步、7 章 38 张知识卡（输入快捷指令、附件、预览/网页、计算器、权限、用量缓存、工作区、模型/Key、插件与飞控姿态、DSH 历史、界面自定义等）、7 个可跳转目录、键位速查与相关设置直达。
 
-## 领域技能：46 项 / 9 个库
+## 领域技能（当前 70 项 / 17 个库；下表为早期节选）
 
 在 **设置 → 领域技能** 中勾选要启用的库并保存。勾选框的效果：`skillLibraries.selected` 为 `null` 表示当前及以后所有库，数组则为启用库 id 的列表（去重）。未启用的技能不会列入系统提示词，`load_skill` 也会拒绝；全不选时系统提示会说明「当前设置未启用任何领域技能库」。设置保存后阅读器同样只显示已启用库。
 
@@ -595,6 +603,8 @@ aeropilot/
 
 ## 验证情况（2026-12-20）
 
+- 0.5.7 飞控与姿态进阶插件验证（2026-12-24）：新增 `tests/flight-control-advanced.test.mjs` 12 项通过（`fcx_loop_margins` 相角分支修复后已知三阶 K=1/10 的 PM/GM、积分对象、极点/零点报错；其余9个工具数值/边界/输入校验）；临时移出两个未跟踪用户插件后全量 `node --test tests/*.test.mjs` **164 tests / 164 pass / 0 fail**，`npm run check` 通过，两目录原样恢复。正式 stop→start 后 `/api/health` **0.5.7**（name Axiom），runtime PID **160652**，startedAt **2026-12-23T18:43:12.571Z**，Electron「Axiom · 对话」Responding=True；desktop.err.log 73B 仅外部 `[axiom-eda] registered 3 tools` 一行，无 Axiom 异常。bootstrap：10 sessions（1580/2420/5365/15/958/197/63/239/386/467 条）、5 workspaces、theme light、vault 1、DeepSeek hasKey=true / deepseek-flash、插件27 / 工具197 / 技能72 / 库18（官方25/194/70/17；另含用户2插件）、pluginSummary.errors=[]、supervisors 1（dots enabled）、contextCompression enabled/running（port 59861、PID 160304、0.1.219、/__bili/health 200）、selfcheck 9/9 ok；DSH 53014 仍 HTTP401 未改。无头 Edge 正式前端确认：GUIDE 38 卡 / 7 章 / 7 目录且 `#guide-fcx` 与 `fcx_loop_margins` 显示，插件页27卡且飞控与姿态进阶10工具8技能，`errs=[]`。文档截图 138 张（overview15/settings49/chat63/calculator6/workspace5）；新增 `overview/plugins-flight-advanced.png`、`settings/settings-guide-full-fcx.png` 并重拍顶层与 GUIDE 组。未调用真实模型，未运行真实火箭飞控硬件验证。
+
 - 0.5.5 便携核心包验证（2026-12-20）：完整 local 0.5.5 为 146/146 tests；发布核心包（无 Dots）z 141/141 pass（隔离解压、首启后随包 Node、受限 PATH 含 WindowsPowerShell v1.0）。`Axiom-0.5.5.zip` 669,694,001B，SHA-256 c8259d48b3ddf3d41c5f3a693ae34969e083b81125e8a80a2dd9ea22fe33283c，CRC 全通过；无 Dots/无用户数据。55166 隔离首启 health 0.5.5、bootstrap 0 sessions/1 workspace/vault0/8 providers/184 tools/23 plugins/62 skills/16 libs/supervisors[]、selfcheck 9/9 ok、自动备份1份；无头 Edge 无监督中心/GUIDE36卡；重启保留。仅回收/清理隔离解压副本，正式18765未动。详见 `release/Axiom-0.5.5.verification.json`。
 - 0.5.5 Dots 监督插件验证（2026-12-20）：新增 `tests/dots-supervisor.test.mjs` 5 项（状态机/去重/预算/连续失败暂停/默认选项回答与审批绝不自动批准/通用 SPI 与 source 标记），全量 `node --test tests/*.test.mjs` **146 tests / 146 pass / 0 fail**、`npm run check` 通过；隔离沙盒 + 无头 Edge UI E2E **21 项通过**、`errs=[]`、沙盒清理（监督中心候选与无目标禁用、设为监督触发一次审查、上限 0 校验/5 保存、暂停和继续后恢复并再审查、立即审查到 done、取消监督、Escape/关闭、390×844 无横向溢出）。正式 stop → start 后 `/api/health` **0.5.5**（name Axiom），runtime PID **130468**、startedAt **2026-12-20T10:51:18.397Z**、mode desktop；Electron「Axiom · 对话」Responding=True、旧 PID 52204 已退出、desktop.err.log 0 字节。bootstrap 保留 7 sessions（674/958/197/63/239/386/467 条）、3 workspaces、theme light、uiFontScale 1、vault 1、DeepSeek hasKey=true / deepseek-flash / 1M、**184 tools / 24 plugins / 62 skills / 16 libs**、pluginSummary.errors=[]、`supervisors` 含 `dots`（pluginId `axiom-dots`，enabled）；`GET /api/supervisor` 返回 running=true、intervalMs=1500、watchCount=0、maxAutoTurns=8、errors=[]、lastTickAt=2026-12-20T10:51:21.469Z；contextCompression enabled/running（0.1.219，`/__bili/health` 200）；`GET /api/selfcheck` ok=true / 9 checks / warnings 0 / failures 0；DSH 64045 仍 PID 95020 / HTTP 401 未动。未调用真实模型，未改 Key；E2E 使用 stub 监督模型。docs 共 **131** 张 PNG（overview14/settings48/chat58/calculator6/workspace5），新增 Dots 四图 `chat/dots-supervisor-{center,watched,done,mobile}.png`、`settings/settings-guide-full-dots.png`，并重拍 0.5.5 首页/浅色首页/插件/工作区/设置及 GUIDE 图组。
 - 0.5.4 REA / REA-rust 逆向分诊验证（2026-12-20）：新增 `tests/rea-rust.test.mjs` 3 项并通过（插件/技能/工具只读清单；PE 高熵/未知/deep 的回退标记与 `allowReaFallback:false` 行为；回退缺失/异常均 ok:false；真实 rea_status/rea_inspect_artifact/rea_aegis_audit），全量 `node --test tests/*.test.mjs` **141 tests / 141 pass / 0 fail**、`npm run check` 通过。正式 stop→start 后 `/api/health` **0.5.4**，runtime PID **52204** / startedAt **2026-12-20T07:30:41.125Z** / mode desktop；Electron「Axiom · 对话」Responding=True、旧 PID 127360 已退、desktop.err.log 0 字节；bootstrap 保留 7 sessions（509/958/197/63/239/386/467 条）、3 workspaces、theme light、uiFontScale 1、vault 1（DeepSeek hasKey=true / deepseek-flash / 1M）、8 个供应商协议、**184 tools / 23 plugins / 62 skills / 16 libs**、pluginSummary.errors=[]、rea 插件已启用（3 工具 1 技能）、四个 REA 工具均 risk=read；contextCompression enabled/running（0.1.219，port 59353，PID 100424，`/__bili/health` 200）；`GET /api/selfcheck` ok=true / 9 项 / warnings 0 / failures 0；DSH 64045 仍 PID 95020 / HTTP401 未动；未调用真实模型或真实 Key 上游，未做第三方/私有目标逆向。正式页面 CDP 复核 `GUIDE cards=36, parts=7, toc=7, #guide-rea true, ver v0.5.4, sw=cw=1154`，`plugin-card=23`，无控制台错误。docs 共 **126** 张 PNG（overview 14 / settings 47 / chat 54 / calculator 6 / workspace 5）。
@@ -707,6 +717,14 @@ aeropilot/
 
 以上四张图来自隔离的浏览器桥 stub 界面测试（v0.4.10），不是真实网站页面截图；真实 Electron 的 WebContentsView 加载已用本机临时 HTTP 页另行 smoke 验证，没有用真实账号登录网站。
 
+## 0.5.7 飞控与姿态进阶（正式界面确认）
+
+| 插件与工具 · 飞控与姿态进阶（10 工具 / 8 技能） | 使用说明 · 飞控与姿态进阶新卡 |
+| --- | --- |
+| ![飞控与姿态进阶插件](docs/screenshots/overview/plugins-flight-advanced.png) | ![使用说明飞控与姿态进阶](docs/screenshots/settings/settings-guide-full-fcx.png) |
+
+以上两张来自正式 0.5.7 实例的浏览器预览（非 E2E 合成会话）。本机另装两个用户插件，所以截图显示 27 插件 / 197 工具 / 72 技能 / 18 库；官方核心为 25 / 194 / 70 / 17。使用说明现已 38 卡，新增 `guide-fcx` 并同步提高插件/工具/技能/库的计数说明。
+
 ## 0.5.6 长对话窗口化 UI（隔离 E2E）
 
 | 默认 tail 窗口的顶部：显示更早消息（还有 598 条） | tail 窗口末尾：最新回复可见，可加载后续/回最新 |
@@ -737,7 +755,7 @@ aeropilot/
 | **使用说明 · 工程插件（含 REA 与最新计数）** | **使用说明顶部目录（v0.5.4）** |
 | ![使用说明工程插件章](docs/screenshots/settings/settings-guide-full-plugins.png) | ![使用说明顶部目录](docs/screenshots/settings/settings-guide-full-top.png) |
 
-以上为 0.5.4 正式界面重拍；使用说明截图为正式实例的浏览器预览，不是 E2E 合成数据。原 0.5.3 的 GUIDE 隔离 E2E 图仍保留作历史对照（本组已重拍 top/model/plugins/safety/mobile 并新增 rea）。
+注：此组最初为 0.5.4 正式界面；同名的 GUIDE 文件已于 0.5.7 再重拍为 38 卡（本机含两用户插件，故显示 27 插件等），现在不是 0.5.4 当时的 36 卡快照，也不是 E2E 合成数据。
 
 ## 0.5.3 使用说明全功能重写（隔离 E2E）
 
@@ -749,7 +767,7 @@ aeropilot/
 | **390px 手机：目录可横滑并可点击跳转** |  |
 | ![手机使用说明](docs/screenshots/settings/settings-guide-full-mobile.png) |  |
 
-以上五张来自 0.5.3 GUIDE UI 隔离 E2E 沙盒（无头 Edge，v0.5.3），不是正式用户数据。
+本组文件名沿用 0.5.3 GUIDE E2E 组；这些文件已由 0.5.7 正式界面重拍（38 卡），不再代表 0.5.3 原始的 35 卡截图；0.5.3 的 19 项测试记录仍是历史验证。
 
 ## 0.5.2 其它 Agent API Key 与 Anthropic 原生协议（隔离 E2E）
 
