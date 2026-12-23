@@ -1702,3 +1702,8 @@ body.preview-resizing{cursor:col-resize;user-select:none;-webkit-user-select:non
 
 .side-tool-row{display:flex}
 .side-tool-row .side-tool{flex:1 1 0}
+
+/* 0.5.6 长对话消息窗口化：显示更早的入口 */
+.msg-window-gate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;padding:10px 12px;border:1px dashed var(--line-2);border-radius:12px;background:var(--panel-2)}
+.msg-earlier-btn{white-space:nowrap}
+.msg-window-meta{font-size:calc(var(--fs-scale,1)*11.5px);line-height:1.55;color:var(--muted);text-align:center}

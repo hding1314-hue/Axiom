@@ -20,7 +20,7 @@
 
 重要工程结论仍需由你结合数据和试验复核；它不替代有资质的工程评审或适航/安全认证。
 
-![Axiom · Aerospace Special Edition 首页 v0.5.5](docs/screenshots/overview/home.png)
+![Axiom · Aerospace Special Edition 首页 v0.5.6](docs/screenshots/overview/home.png)
 
 > 🎯 **定位**：航空航天是主线，数理与工科通用是底座。详见 [Axiom 软件介绍与对比说明](docs/Axiom-软件介绍与对比说明-2026-12-20.md)。
 >
@@ -30,8 +30,19 @@
 >
 > ⬇️ **下载**：[Axiom v0.5.5 · Windows x64 便携版](https://github.com/hding1314-hue/Axiom/releases/tag/v0.5.5)（`Axiom-0.5.5.zip`，约 669 MB）。解压后双击 `start.cmd`，自带运行依赖。源码用于审计、开发和自行构建。
 
-**当前版本 v0.5.5**：184 个工具 · 24 个本地插件 · 62 项领域技能。最近更新：0.5.5 新增独立 Dots 监督插件与通用 SupervisorHost 接口；0.5.4 新增 REA / REA-rust 逆向分诊；0.5.3 重写内置使用说明；0.5.2 支持 Anthropic 原生协议与更多供应商；0.5.1–0.4.28 补齐证据报告、快照、搜索、自检备份、工程插件与技能库。逐项细节和验证记录见下方版本章节。
+**当前版本 v0.5.6**：184 个工具 · 24 个本地插件（官方核心） · 62 项领域技能（官方核心）。最近更新：**0.5.6 长对话窗口化渲染**——默认只挂最新 120 条并按轮次分页，解决数千条消息时的卡顿（见下）。0.5.5 新增独立 Dots 监督插件与通用 SupervisorHost 接口；0.5.4 新增 REA / REA-rust 逆向分诊；0.5.3 重写内置使用说明；0.5.2 支持 Anthropic 原生协议与更多供应商；0.5.1–0.4.28 补齐证据报告、快照、搜索、自检备份、工程插件与技能库。逐项细节和验证记录见下方版本章节。
 
+> 注：本机 0.5.6 正式截图包含另装且未跟踪的 `lceda-layout-skill`，所以首页显示 **25 插件 / 64 技能 / 17 库**；官方核心仍是 24 插件 / 62 技能 / 16 库。0.5.6 尚未重新打包上传，GitHub 最新 Release 仍为 v0.5.5。
+
+
+## 0.5.6 新增：长对话窗口化渲染（性能修复）
+
+- **问题根因**：对话页 `renderApp()` 每次操作都通过 `innerHTML` 重建整页。对 5365 条原始消息的最大真实会话，初始载入要把约 16.6 MB HTML、76902 个 DOM 节点重新解析；窗口化前基线首屏 ready 约 2265ms、long tasks 1208+112ms，菜单/Esc 同步渲染最高约 650–840ms。慢在前端全量重绘，不在模型或后端存储。
+- **默认最新 120 条，可限量翻页**：`messageWindowFor()` 给当前会话维护 `{start,end,tail,total}` 原始消息窗口（`MESSAGE_WINDOW_SIZE=120`）。tail 窗口自动向前包含本轮最后一条 user 消息（避免只看到尾部工具/回答）。顶部「显示更早消息（还有 N 条）」每次加 120 条并手工补偿 `scrollTop`，阅读位置不跳；离开 tail 后底部有「加载后续消息（还有 N 条）」和「回到最新消息」。切会话、新建、删除会话后重置 tail；`messagesHtmlMemoKey` 加入 winStart/winEnd，旧 memo 不复用。窗口只存在页面内存，不改后端会话内容与 `messageCount`。
+- **轮次导航/全局搜索仍可达旧消息**：`jumpToTurn` 对窗口外轮次改为加载以目标 user 消息前 24 条起、长度 120 的有界窗口（不再把整段历史展开到 0），保留锚点、flash 与 active 更新；`updateTurnRailActive` 用窗口内 `.msg[data-turn-index]`（assistant 也带轮次）判断 active，窗口内无 user 时按前面 user 计数兜底，300 个刻度的 `turnRailItems` 仍生成。全局搜索点旧会话命中进入同一有界窗口跳转。
+- **新消息/流式/滚动**：在旧窗口时收到新消息，窗口回 tail 并设 `state.forceScroll=true` 自动滚底；`sendMessage`、审批、提问仍滚底。普通流式文本仍用 33ms 合帧更新，不会触发全量重绘。
+- **实测（2026-12-23，正式 0.5.6，真实 5365 条会话 `ses_88b14deca794`，全新浏览器 profile）**：初始载入 ready wall **660ms**（基线约 2265ms，约 -71%）；long tasks **111/72ms**（基线 1208/112）；DOM **2187**（基线 76902，-97%）；初始 `.msg` 64、user 1、rail marks 17，gate「显示更早消息（还有 5,235 条）」；`composer-add` 同步渲染 **28.2ms**（基线 653ms）、Escape **18.5ms**（基线 843ms）、滚到顶点击 `load-earlier` 同步 **73.7ms**（新增 120 条 raw，`.msg` 64→125，gate 变 5,115）。另用 750 条/300 轮合成会话做无头 Edge E2E：跳第 1 轮 click 同步 **17–23ms**（旧全量约 1300ms）、加载更早/后续约 25–33ms、搜索旧轮得 120 条窗口、新消息回到 tail 并滚底。性能为同机点测对比，不是严格 A/B 基准。
+- **验证**：新增 `tests/message-window.test.mjs` 6 项（窗口边界、尾窗含最新 user、旧窗新消息回尾、memo 复位、静态契约）与可选 `tests/message-window-ui.e2e.mjs` 17 项（初始 tail/门、加载更早保持阅读位置、有界跳旧轮、加载后续、回最新、短会话无门、会话切换、全局搜索旧轮、新消息回尾滚底、无 console 错误）；`node --test tests/*.test.mjs` **152/152 pass**、`npm run check` 通过。验证时外部未跟踪的 `plugins/lceda-layout-skill` 临时移开后跑（它使基数变25插件/64技能，计数预期测试不匹配；未改动也未提交该插件）。正式 stop→start 至 **0.5.6**，health 200，Electron PID 99392 / 窗口「Axiom · 对话」/ desktop.err.log 0 字节；保留 9 会话、4 工作区、theme light、uiFontScale1、vault1、DeepSeek hasKey true/deepseek-flash、dpapi可解密；bootstrap 25/64/17 为含 lceda 的实际本机状态，官方核心仍 24/62/16；上下文压缩 enabled/running（端口53786、PID101500）；selfcheck 9 项全 ok；DSH 当前 PID 97308 窗口正常、51120 HTTP401 未动。
 
 ## 0.5.5 新增：独立 Dots 监督插件（通用 SupervisorHost SPI + 监督中心）
 
@@ -696,6 +707,18 @@ aeropilot/
 
 以上四张图来自隔离的浏览器桥 stub 界面测试（v0.4.10），不是真实网站页面截图；真实 Electron 的 WebContentsView 加载已用本机临时 HTTP 页另行 smoke 验证，没有用真实账号登录网站。
 
+## 0.5.6 长对话窗口化 UI（隔离 E2E）
+
+| 默认 tail 窗口的顶部：显示更早消息（还有 598 条） | tail 窗口末尾：最新回复可见，可加载后续/回最新 |
+| --- | --- |
+| ![窗口化顶部旧消息门](docs/screenshots/chat/message-window-gate.png) | ![窗口化尾部最新消息](docs/screenshots/chat/message-window-tail.png) |
+| **跳到第 1 轮：有界 120 条窗口** | **全局搜索命中旧轮：不展开全历史，直接跳有界窗口** |
+| ![有界跳转到第1轮](docs/screenshots/chat/message-window-bounded.png) | ![搜索跳转旧轮有界窗口](docs/screenshots/chat/message-window-search-jump.png) |
+| **旧窗口收到新消息：回 tail 并自动滚到底** |  |
+| ![新消息回尾并滚底](docs/screenshots/chat/message-window-new-tail.png) |  |
+
+以上来自 0.5.6 隔离 E2E 沙盒的 750 条/300 轮合成会话（无头 Edge，测试态，非正式对话）；合成会话的「窗口化 E2E」是测试夹具。截图里的 25 插件/64 技能因当时安装了未跟踪的 lceda-layout-skill，不是官方核心数。
+
 ## 0.5.5 Dots 监督中心（隔离 E2E）
 
 | 监督中心 · 候选会话（设为监督） | 监督中 · 自动审查与状态 |
@@ -880,7 +903,7 @@ aeropilot/
 
 ## 界面预览
 
-> 注：v0.4.16 更名之前的存档截图仍显示旧品牌 AeroPilot；首页、浅色首页和插件页现已用 Axiom 0.5.5 重拍；0.5.3 的使用说明全功能重写界面图组、0.5.2 的其它 Agent 供应商协议界面图组及 0.5.0–0.5.1 可靠性界面图组均见上方。
+> 注：v0.4.16 更名之前的存档截图仍显示旧品牌 AeroPilot；首页、浅色首页和插件页现已用 Axiom 0.5.6 重拍；0.5.3 的使用说明全功能重写界面图组、0.5.2 的其它 Agent 供应商协议界面图组及 0.5.0–0.5.1 可靠性界面图组均见上方。
 
 | Axiom 新任务首页（v0.5.5，右侧默认工程计算器，侧栏含「全局搜索 / 自检备份 / 监督中心」） | 窗口式选择器（42 个计算器，分类 + 搜索） |
 | --- | --- |

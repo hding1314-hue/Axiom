@@ -234,6 +234,7 @@ const state = {
   collab: { loading: false, error: null },
   commandMenu: { open: false, view: 'root', query: '', index: 0, source: '', baseDraft: '' },
   attachmentsByDraft: {}, attachmentBusy: false,
+  messageWindow: { sessionId: null, start: null, end: null, tail: true, total: 0 },
   providerBalances: {},
   webBrowser: { started: false, url: '', title: '', loading: false, error: null, canGoBack: false, canGoForward: false },
   webInputError: '',
@@ -409,7 +410,7 @@ async function openSession(id) {
   if (state.commandMenu.open) closeComposerMenu(true);
   state.goalEditor = null; state.feedbackEditor = null; closeReliabilityPanels();
   if (state.activeSessionId === id && state.activeSession) { go('chat'); return; }
-  closeEvents(); resetPreviewState(); state.activeSessionId = id; state.activeSession = null; state.loadingSession = true; state.sessionLoadError = null; state.stream = null; state.runningTools = {};
+  closeEvents(); resetPreviewState(); state.activeSessionId = id; state.activeSession = null; state.messageWindow = { sessionId: id, start: null, end: null, tail: true, total: 0 }; state.loadingSession = true; state.sessionLoadError = null; state.stream = null; state.runningTools = {};
   localStorage.setItem(SESSION_KEY, id);
   setHashView('chat'); renderApp();
   try { const r = await api('/api/sessions/' + encodeURIComponent(id)); if (state.activeSessionId !== id) return; state.activeSession = r.session; state.loadingSession = false; applySession(r.session); (r.session.messages || []).forEach(function (m) { if (m.id) seenMsgIds.add(m.id); }); connectEvents(id); state.forceScroll = true; renderApp(); }
@@ -419,7 +420,7 @@ async function openSession(id) {
 function newChat() {
   if (state.commandMenu.open) closeComposerMenu(true);
   state.goalEditor = null; state.feedbackEditor = null; closeReliabilityPanels();
-  closeEvents(); resetPreviewState(); state.activeSessionId = null; state.activeSession = null; state.loadingSession = false; state.sessionLoadError = null; state.stream = null; state.runningTools = {};
+  closeEvents(); resetPreviewState(); state.activeSessionId = null; state.activeSession = null; state.messageWindow = { sessionId: null, start: null, end: null, tail: true, total: 0 }; state.loadingSession = false; state.sessionLoadError = null; state.stream = null; state.runningTools = {};
   localStorage.removeItem(SESSION_KEY); state.connected = true; state.forceScroll = true; setHashView('chat'); renderApp();
   requestAnimationFrame(() => { const el = document.getElementById('composer-input'); if (el) el.focus(); });
 }
@@ -1044,25 +1045,67 @@ function cachedMessageMarkdown(content, wid) {
   if (messageMarkdownCache.size >= MESSAGE_MARKDOWN_CACHE_LIMIT) messageMarkdownCache.delete(messageMarkdownCache.keys().next().value);
   messageMarkdownCache.set(key, html); return html;
 }
+const MESSAGE_WINDOW_SIZE = 120;
+function messageWindowFor(session) {
+  const list = (session && session.messages) || []; const n = list.length;
+  const sid = (session && session.id) || state.activeSessionId || '';
+  let mw = state.messageWindow;
+  if (!mw || mw.sessionId !== sid) { mw = state.messageWindow = { sessionId: sid, start: null, end: null, tail: true, total: n }; }
+  if (mw.tail === undefined) mw.tail = true;
+  // A bounded history window is discarded as soon as new messages exist (for example after sendMessage).
+  // Staying on the live tail makes new output visible without an explicit reload.
+  if (mw.tail === false && Number.isFinite(mw.total) && n > mw.total) { mw.start = null; mw.end = null; mw.tail = true; state.forceScroll = true; }
+  if (mw.tail !== false) mw.total = n;
+  // Do not cache start=0 while a session is still loading an empty placeholder.
+  if (!n) { mw.start = null; mw.end = 0; mw.total = 0; if (mw.tail !== false) mw.tail = true; return mw; }
+  if (mw.tail !== false) mw.end = n;
+  else if (!Number.isFinite(mw.end) || mw.end > n) mw.end = n;
+  if (mw.start == null || !Number.isFinite(mw.start) || mw.start < 0 || mw.start >= mw.end) {
+    let start = Math.max(0, mw.end - MESSAGE_WINDOW_SIZE);
+    if (mw.tail !== false) {
+      // Include the latest user prompt even when its turn has many tool / assistant messages.
+      let lastUser = -1; for (let i = n - 1; i >= 0; i--) if (list[i] && list[i].role === 'user') { lastUser = i; break; }
+      if (lastUser >= 0 && lastUser < start && start - lastUser <= MESSAGE_WINDOW_SIZE) start = lastUser;
+    }
+    mw.start = start;
+  }
+  if (!Number.isFinite(mw.end) || mw.end > n) mw.end = n;
+  return mw;
+}
+function messageIndexForTurn(session, turnIndex) {
+  const idx = Number(turnIndex); const list = (session && session.messages) || [];
+  if (!Number.isInteger(idx) || idx < 0) return -1;
+  let n = -1;
+  for (let i = 0; i < list.length; i++) if (list[i] && list[i].role === 'user') { n++; if (n === idx) return i; }
+  return -1;
+}
 let messagesHtmlMemo = null;
 function messagesHtmlMemoKey(session) {
   const list = session.messages || [];
   const wid = (session && session.workspaceId) || (state.ws && state.ws.activeId) || '';
   const providers = (state.boot && state.boot.settings && state.boot.settings.providers) || [];
-  return { list: list, wid: wid, tools: state.tools, toolsLen: state.tools.length, name: assistantName(), sandbox: state.boot.settings.sandbox === true, running: Object.keys(state.runningTools).filter(function (k) { return state.runningTools[k]; }).sort().join(','), providers: providers.map(function (p) { return (p.id || '') + ':' + (p.model || ''); }).join('|') };
+  return { list: list, wid: wid, tools: state.tools, toolsLen: state.tools.length, name: assistantName(), sandbox: state.boot.settings.sandbox === true, running: Object.keys(state.runningTools).filter(function (k) { return state.runningTools[k]; }).sort().join(','), providers: providers.map(function (p) { return (p.id || '') + ':' + (p.model || ''); }).join('|'), winStart: messageWindowFor(session).start, winEnd: messageWindowFor(session).end };
 }
 function messagesHtml(session) {
   const list = session.messages || []; if (!list.length) return '<div class="empty-note">这个任务还没有消息，输入一个工程问题开始。</div>';
   const wid = (session && session.workspaceId) || (state.ws && state.ws.activeId) || '';
   const mk = messagesHtmlMemoKey(session); const memo = messagesHtmlMemo;
-  if (memo && memo.list === mk.list && memo.wid === mk.wid && memo.tools === mk.tools && memo.toolsLen === mk.toolsLen && memo.name === mk.name && memo.sandbox === mk.sandbox && memo.running === mk.running && memo.providers === mk.providers) return memo.html;
+  if (memo && memo.list === mk.list && memo.wid === mk.wid && memo.tools === mk.tools && memo.toolsLen === mk.toolsLen && memo.name === mk.name && memo.sandbox === mk.sandbox && memo.running === mk.running && memo.providers === mk.providers && memo.winStart === mk.winStart && memo.winEnd === mk.winEnd) return memo.html;
   const toolResults = new Map(); const referenced = new Set();
   for (const m of list) if (m.role === 'tool' && m.toolCallId) toolResults.set(m.toolCallId, m);
   for (const m of list) if (m.role === 'assistant' && Array.isArray(m.toolCalls)) for (const tc of m.toolCalls) referenced.add(tc.id);
   const turnTails = turnTailMap(list);
+  const winStart = mk.winStart; const winEnd = mk.winEnd;
   let html = '';
   let turnNumber = 0;
-  for (let i = 0; i < list.length; i++) {
+  for (let t = 0; t < winStart; t++) if (list[t] && list[t].role === 'user') turnNumber++;
+  if (winStart > 0) {
+    const meta = winEnd < list.length
+      ? '当前显示第 ' + (winStart + 1).toLocaleString('zh-CN') + '–' + winEnd.toLocaleString('zh-CN') + ' 条（共 ' + list.length.toLocaleString('zh-CN') + ' 条）；可用右侧刻度跳转，或回到最新消息。'
+      : '当前已加载最近 ' + (list.length - winStart).toLocaleString('zh-CN') + ' 条原始消息，以降低长对话渲染的开销';
+    html += '<div class="msg-window-gate"><button type="button" class="btn sm msg-earlier-btn" id="load-earlier-messages" data-action="load-earlier-messages">显示更早消息（还有 ' + winStart.toLocaleString('zh-CN') + ' 条）</button><span class="msg-window-meta">' + meta + '</span></div>';
+  }
+  for (let i = winStart; i < winEnd; i++) {
     const m = list[i];
     const fresh = !!m.id && !seenMsgIds.has(m.id); if (m.id) seenMsgIds.add(m.id);
     if (m.role === 'user') {
@@ -1070,7 +1113,7 @@ function messagesHtml(session) {
     } else if (m.role === 'assistant') {
       const p = (state.boot.settings.providers || []).find(function (x) { return x.id === m.providerId; });
       const modelText = m.model || (p && p.model) || ''; const u = usageText(m.usage);
-      html += '<article class="msg assistant' + (fresh ? ' msg-in' : '') + '"><div class="msg-main"><div class="msg-meta"><span class="who">' + esc(assistantName()) + '</span>' + (m.imported ? '<span class="chip" title="' + esc(m.importSessionTitle || '来自 DSH 历史') + '">DSH 历史</span>' : '') + (modelText ? '<span>' + esc(modelText) + '</span>' : '') + '<span>' + esc(fmtTime(m.createdAt)) + '</span>' + (m.stopped ? '<span class="chip warn">已停止</span>' : '') + (m.finishReason === 'length' ? '<span class="chip warn">长度截断</span>' : '') + '</div>' +
+      html += '<article class="msg assistant' + (fresh ? ' msg-in' : '') + '"' + (turnNumber > 0 ? ' data-turn-index="' + (turnNumber - 1) + '"' : '') + '><div class="msg-main"><div class="msg-meta"><span class="who">' + esc(assistantName()) + '</span>' + (m.imported ? '<span class="chip" title="' + esc(m.importSessionTitle || '来自 DSH 历史') + '">DSH 历史</span>' : '') + (modelText ? '<span>' + esc(modelText) + '</span>' : '') + '<span>' + esc(fmtTime(m.createdAt)) + '</span>' + (m.stopped ? '<span class="chip warn">已停止</span>' : '') + (m.finishReason === 'length' ? '<span class="chip warn">长度截断</span>' : '') + '</div>' +
         (m.reasoning ? '<details class="reasoning"><summary>思考过程</summary><div class="reasoning-body">' + esc(m.reasoning) + '</div></details>' : '') +
         (m.content ? '<div class="msg-body md">' + cachedMessageMarkdown(m.content, wid) + '</div>' : '') +
         ((!m.content && !(m.toolCalls && m.toolCalls.length) && !m.stopped) ? '<div class="muted small">（模型没有返回文本）</div>' : '') +
@@ -1079,6 +1122,9 @@ function messagesHtml(session) {
         '</div></article>';
     } else if (m.role === 'tool' && !referenced.has(m.toolCallId)) html += toolOrphanHtml(m);
     if (turnTails.has(i)) { html += turnTailHtml(turnTails.get(i)); html += unmarkedTurnImagesHtml(list, i, turnTails.get(i), wid); }
+  }
+  if (winEnd < list.length) {
+    html += '<div class="msg-window-gate msg-window-later-gate"><button type="button" class="btn sm msg-earlier-btn" id="load-later-messages" data-action="load-later-messages">加载后续消息（还有 ' + (list.length - winEnd).toLocaleString('zh-CN') + ' 条）</button><button type="button" class="btn sm msg-earlier-btn" id="show-latest-messages" data-action="show-latest-messages">回到最新消息</button><span class="msg-window-meta">较早片段不会一次渲染整段长对话；右侧刻度可直接跳到其他轮次。</span></div>';
   }
   messagesHtmlMemo = Object.assign({}, mk, { html: html.indexOf(' msg-in') >= 0 ? html.replace(/ msg-in/g, '') : html });
   return html;
@@ -1094,6 +1140,7 @@ function turnRailPlainText(value, limit) {
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^\s{0,3}#{1,6}\s+/gm, '').replace(/^\s{0,3}[-*+]\s+/gm, '')
     .replace(/[*_~>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (limit && s.length > limit * 8) s = s.slice(0, limit * 8);
   if (limit && s.length > limit) s = s.slice(0, limit - 1).trimEnd() + '…';
   return s;
 }
@@ -1106,9 +1153,9 @@ function turnRailItems(session) {
     if (m.role === 'user') {
       let prompt = turnRailPlainText(m.content, 180);
       if (!prompt) { const names = Array.isArray(m.attachments) ? m.attachments.map(function (a) { return a && a.name ? String(a.name) : ''; }).filter(Boolean) : []; prompt = names.length ? ('附件：' + names.join('、')) : '（无文字消息）'; }
-      groups.push({ prompt: prompt || '（无文字消息）', responses: [] });
+      groups.push({ prompt: prompt || '（无文字消息）', responses: [], responseLen: 0 });
     } else if (m.role === 'assistant' && groups.length && m.content) {
-      const text = turnRailPlainText(m.content, 360); if (text) groups[groups.length - 1].responses.push(text);
+      const g = groups[groups.length - 1]; if (g.responseLen < 360) { const text = turnRailPlainText(m.content, 360); if (text) { g.responses.push(text); g.responseLen += text.length + 1; } }
     }
   }
   const items = groups.map(function (g, i) { return { index: i, num: i + 1, prompt: g.prompt, response: turnRailPlainText(g.responses.join(' '), 360) || '（暂无文字回复）' }; });
@@ -1141,19 +1188,37 @@ function turnRailShowPreview(mark) {
 }
 function updateTurnRailActive() {
   const rail = document.getElementById('turn-rail'); const sc = document.getElementById('chat-scroll'); if (!rail || !sc) return;
-  const marks = Array.from(rail.querySelectorAll('.turn-rail-mark')); const anchors = Array.from(sc.querySelectorAll('.msg.user[data-turn-index]')); if (!marks.length || !anchors.length) return;
-  const sr = sc.getBoundingClientRect(); const line = sr.top + Math.min(160, sc.clientHeight * 0.33);
-  let active = anchors[0];
-  for (const a of anchors) { if (a.getBoundingClientRect().top <= line) active = a; else break; }
-  if (sc.scrollHeight - sc.scrollTop - sc.clientHeight < 4) active = anchors[anchors.length - 1];
-  const idx = String(active.getAttribute('data-turn-index') || '0');
+  const marks = Array.from(rail.querySelectorAll('.turn-rail-mark')); if (!marks.length) return;
+  const anchors = Array.from(sc.querySelectorAll('.msg[data-turn-index]'));
+  let activeIdx = '';
+  if (anchors.length) {
+    const sr = sc.getBoundingClientRect(); const line = sr.top + Math.min(160, sc.clientHeight * 0.33);
+    let active = anchors[0];
+    for (const a of anchors) { if (a.getBoundingClientRect().top <= line) active = a; else break; }
+    if (sc.scrollHeight - sc.scrollTop - sc.clientHeight < 4) active = anchors[anchors.length - 1];
+    activeIdx = String(active.getAttribute('data-turn-index') || '0');
+  } else {
+    const list = (state.activeSession && state.activeSession.messages) || []; const start = messageWindowFor(state.activeSession || {}).start;
+    let before = 0; for (let i = 0; i < start; i++) if (list[i] && list[i].role === 'user') before++;
+    activeIdx = String(Math.max(0, before - 1));
+  }
   let currentMark = null;
-  for (const m of marks) { const on = m.getAttribute('data-turn-index') === idx; m.setAttribute('aria-current', on ? 'true' : 'false'); m.tabIndex = on ? 0 : -1; if (on) currentMark = m; }
+  for (const m of marks) { const on = m.getAttribute('data-turn-index') === activeIdx; m.setAttribute('aria-current', on ? 'true' : 'false'); m.tabIndex = on ? 0 : -1; if (on) currentMark = m; }
   if (currentMark) { const scr = rail.querySelector('.turn-rail-scroller'); if (scr) { const br = scr.getBoundingClientRect(); const mr = currentMark.getBoundingClientRect(); if (mr.top < br.top + 24) scr.scrollTop -= (br.top + 24 - mr.top); else if (mr.bottom > br.bottom - 24) scr.scrollTop += (mr.bottom - (br.bottom - 24)); } }
 }
 function scheduleTurnRailActive() { if (turnRailRaf) return; turnRailRaf = requestAnimationFrame(function () { turnRailRaf = 0; updateTurnRailActive(); }); }
 function jumpToTurn(index) {
-  const sc = document.getElementById('chat-scroll'); if (!sc) return; const idx = String(Number(index)); if (!/^\d+$/.test(idx)) return;
+  const idx = String(Number(index)); if (!/^\d+$/.test(idx)) return;
+  const sess = state.activeSession; if (!sess) return;
+  const raw = messageIndexForTurn(sess, Number(idx)); if (raw < 0) return;
+  const mw = messageWindowFor(sess);
+  if (raw < mw.start || raw >= mw.end) {
+    // Jump with a bounded window around the target instead of expanding the whole history to the bottom.
+    if (sess.messages.length - raw <= MESSAGE_WINDOW_SIZE * 1.5) { mw.tail = true; mw.start = null; mw.end = null; }
+    else { mw.start = Math.max(0, raw - 24); mw.end = Math.min(sess.messages.length, mw.start + MESSAGE_WINDOW_SIZE); mw.tail = mw.end >= sess.messages.length; mw.total = sess.messages.length; }
+    renderApp();
+  }
+  const sc = document.getElementById('chat-scroll'); if (!sc) return;
   const anchor = sc.querySelector('.msg.user[data-turn-index="' + idx + '"]'); if (!anchor) return;
   const top = anchor.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 16;
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -2325,7 +2390,7 @@ async function deleteCurrentSession() {
   try {
     await api('/api/sessions/' + encodeURIComponent(s.id), { method: 'DELETE' });
     closeEvents(); state.sessions = state.sessions.filter(function (x) { return x.id !== s.id; });
-    state.activeSessionId = null; state.activeSession = null; state.loadingSession = false; state.sessionLoadError = null; state.stream = null; state.runningTools = {};
+    state.activeSessionId = null; state.activeSession = null; state.messageWindow = { sessionId: null, start: null, end: null, tail: true, total: 0 }; state.loadingSession = false; state.sessionLoadError = null; state.stream = null; state.runningTools = {};
     localStorage.removeItem(SESSION_KEY); state.forceScroll = true; renderApp(); toast('已删除任务', 'info');
   } catch (e) { toast(e.message || '删除失败', 'error'); }
 }
@@ -2558,6 +2623,37 @@ async function handleAction(action, el) {
   if (action === 'close-image-view') { const lb = document.getElementById('md-image-view'); if (lb) lb.remove(); return; }
   if (action === 'open-sidebar') { openSidebar(); return; }
   if (action === 'close-sidebar') { closeSidebar(); return; }
+  if (action === 'load-earlier-messages') {
+    const s = state.activeSession; if (!s) return;
+    const sc0 = document.getElementById('chat-scroll'); if (!sc0) return;
+    const oldH = sc0.scrollHeight; const oldTop = sc0.scrollTop;
+    const mw = messageWindowFor(s); if (mw.start <= 0) return;
+    mw.start = Math.max(0, mw.start - MESSAGE_WINDOW_SIZE);
+    renderApp();
+    const sc1 = document.getElementById('chat-scroll'); if (sc1) sc1.scrollTop = oldTop + Math.max(0, sc1.scrollHeight - oldH);
+    updateTurnRailActive();
+    return;
+  }
+  if (action === 'load-later-messages') {
+    const s = state.activeSession; if (!s) return;
+    const sc0 = document.getElementById('chat-scroll'); if (!sc0) return;
+    const oldTop = sc0.scrollTop; const mw = messageWindowFor(s); const n = (s.messages || []).length;
+    if (mw.end >= n) return;
+    mw.end = Math.min(n, mw.end + MESSAGE_WINDOW_SIZE); mw.total = n;
+    if (mw.end >= n) mw.tail = true;
+    renderApp();
+    const sc1 = document.getElementById('chat-scroll'); if (sc1) sc1.scrollTop = oldTop;
+    updateTurnRailActive();
+    return;
+  }
+  if (action === 'show-latest-messages') {
+    const s = state.activeSession; if (!s) return;
+    state.messageWindow = { sessionId: s.id, start: null, end: null, tail: true, total: 0 }; state.forceScroll = true;
+    renderApp();
+    const sc = document.getElementById('chat-scroll'); if (sc) sc.scrollTop = sc.scrollHeight;
+    updateTurnRailActive();
+    return;
+  }
   if (action === 'toggle-composer-commands') { if (state.commandMenu.open) { closeComposerMenu(true); renderApp(); requestAnimationFrame(focusComposerInput); } else { openComposerCommandMenuFromButton('root'); } return; }
   if (action === 'open-command-menu') { openComposerCommandMenuFromButton(el.getAttribute('data-command-view') || 'root'); return; }
   if (action === 'run-composer-command') { await runComposerCommand(Number(el.getAttribute('data-command-index'))); return; }
