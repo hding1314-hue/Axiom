@@ -26,13 +26,13 @@
 >
 > 📜 **许可证**：Axiom 原创代码按 [Apache License 2.0](LICENSE) 授权（Copyright 2026 丁恒树，GitHub [hding1314-hue](https://github.com/hding1314-hue)）；第三方组件及 GPL-3.0 边界见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 >
-> 🌐 **独立仓库**：Axiom 核心 https://github.com/hding1314-hue/Axiom ｜ 可选 Dots 监督插件 https://github.com/hding1314-hue/Axiom-Dots 。核心仓库不含 Dots 文件；未安装或停用 Dots 时，界面不显示「监督中心」，使用说明为 36 卡。
+> 🌐 **独立仓库**：Axiom 核心 https://github.com/hding1314-hue/Axiom ｜ 可选 Dots 监督插件 https://github.com/hding1314-hue/Axiom-Dots ｜ 独立 EDA 电路生成插件 https://github.com/hding1314-hue/axiom-eda 。核心仓库不含 Dots 或 EDA 插件文件；未安装或停用 Dots 时，界面不显示「监督中心」，使用说明为 37 卡（安装并启用 Dots 后 38 卡）。
 >
-> ⬇️ **下载**：[Axiom v0.5.5 · Windows x64 便携版](https://github.com/hding1314-hue/Axiom/releases/tag/v0.5.5)（`Axiom-0.5.5.zip`，约 669 MB）。解压后双击 `start.cmd`，自带运行依赖。源码用于审计、开发和自行构建。
+> ⬇️ **下载**：[Axiom v0.5.7 · Windows x64 便携版](https://github.com/hding1314-hue/Axiom/releases/tag/v0.5.7)（`Axiom-0.5.7.zip`，约 669.7 MB，SHA-256 和隔离验收见 Release）。解压后双击 `start.cmd`，自带运行依赖。源码用于审计、开发和自行构建。
 
 **当前版本 v0.5.7**：194 个工具 · 25 个本地插件（官方核心） · 70 项领域技能（官方核心）。最近更新：**0.5.7 飞控与姿态进阶插件**——10 个频域/执行器/晃振/采样/误差/校正工具 `fcx_*` + 8 项「飞控与火箭姿态设计」技能，并补强内置使用说明（38 卡）。0.5.6 长对话窗口化渲染：默认只挂最新 120 条并按轮次分页，解决数千条消息时的卡顿（见下）。0.5.5 新增独立 Dots 监督插件与通用 SupervisorHost 接口；0.5.4 新增 REA / REA-rust 逆向分诊；0.5.3 重写内置使用说明；0.5.2 支持 Anthropic 原生协议与更多供应商；0.5.1–0.4.28 补齐证据报告、快照、搜索、自检备份、工程插件与技能库。逐项细节和验证记录见下方版本章节。
 
-> 注：本机 0.5.7 正式截图包含用户自行安装且未跟踪的两个插件 `lceda-layout-skill` 与 `dsh-axiom-eda`，所以首页显示 **27 插件 / 197 工具 / 72 技能 / 18 库**；官方核心（含可选 Dots）是 **25 插件 / 194 工具 / 70 技能 / 17 技能库**。不使用 Dots 时再少 1 个可选插件（其技能随插件不加载）。0.5.6 和 0.5.7 尚未重新打包上传，GitHub 最新 Release 仍为 v0.5.5。
+> 注：本机 0.5.7 正式截图包含用户自行安装且未跟踪的两个插件 `lceda-layout-skill` 与 `dsh-axiom-eda`，所以首页显示 **27 插件 / 197 工具 / 72 技能 / 18 库**；官方核心（含可选 Dots）是 **25 插件 / 194 工具 / 70 技能 / 17 技能库**。不使用 Dots 时再少 1 个可选插件（其技能随插件不加载）。最新 Windows x64 便携 Release 为 **v0.5.7**（见上方下载链接）；v0.5.6 及更早发布保留历史。
 
 
 ## 0.5.7 新增：飞控与姿态进阶插件（10 工具 + 8 项原创技能）
