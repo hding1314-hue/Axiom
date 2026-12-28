@@ -28,11 +28,11 @@
 >
 > 🌐 **独立仓库**：Axiom 核心 https://github.com/hding1314-hue/Axiom ｜ 可选 Dots 监督插件 https://github.com/hding1314-hue/Axiom-Dots ｜ 独立 EDA 电路生成插件 https://github.com/hding1314-hue/axiom-eda 。核心仓库不含 Dots 或 EDA 插件文件；未安装或停用 Dots 时，界面不显示「监督中心」，使用说明为 37 卡（安装并启用 Dots 后 38 卡）。
 >
-> ⬇️ **下载**：[Axiom v0.5.7 · Windows x64 便携版](https://github.com/hding1314-hue/Axiom/releases/tag/v0.5.7)（`Axiom-0.5.7.zip`，约 669.7 MB，SHA-256 和隔离验收见 Release）。解压后双击 `start.cmd`，自带运行依赖。源码用于审计、开发和自行构建。
+> ⬇️ **下载**：[Axiom v0.5.8 · Windows x64 便携版](https://github.com/hding1314-hue/Axiom/releases/tag/v0.5.8)（`Axiom-0.5.8.zip`，约 669.8 MB，SHA-256 和隔离验收见 Release）。解压后双击 `start.cmd`，自带运行依赖。源码用于审计、开发和自行构建。
 
 **当前版本 v0.5.8**：194 个工具 · 25 个本地插件（官方核心） · 70 项领域技能（官方核心）。最近更新：**0.5.8 输入流畅度与长对话加载修复**（见下）。0.5.7 飞控与姿态进阶插件——10 个频域/执行器/晃振/采样/误差/校正工具 `fcx_*` + 8 项「飞控与火箭姿态设计」技能，并补强内置使用说明（38 卡）。0.5.6 长对话窗口化渲染：默认只挂最新 120 条并按轮次分页，解决数千条消息时的卡顿（见下）。0.5.5 新增独立 Dots 监督插件与通用 SupervisorHost 接口；0.5.4 新增 REA / REA-rust 逆向分诊；0.5.3 重写内置使用说明；0.5.2 支持 Anthropic 原生协议与更多供应商；0.5.1–0.4.28 补齐证据报告、快照、搜索、自检备份、工程插件与技能库。逐项细节和验证记录见下方版本章节。
 
-> 注：本机 0.5.8 正式截图包含用户自行安装且未跟踪的两个插件 `lceda-layout-skill` 与 `dsh-axiom-eda`，所以首页显示 **27 插件 / 197 工具 / 72 技能 / 18 库**；官方核心（含可选 Dots）是 **25 插件 / 194 工具 / 70 技能 / 17 技能库**。不使用 Dots 时再少 1 个可选插件（其技能随插件不加载）。最新 Windows x64 便携 Release 为 **v0.5.7**（见上方下载链接）；0.5.8 的源码已发布，最新便携包仍是 v0.5.7，v0.5.6 及更早发布保留历史。
+> 注：本机 0.5.8 正式截图包含用户自行安装且未跟踪的两个插件 `lceda-layout-skill` 与 `dsh-axiom-eda`，所以首页显示 **27 插件 / 197 工具 / 72 技能 / 18 库**；官方核心（含可选 Dots）是 **25 插件 / 194 工具 / 70 技能 / 17 技能库**。不使用 Dots 时再少 1 个可选插件（其技能随插件不加载）。最新 Windows x64 便携 Release 为 **v0.5.8**（见上方下载链接）；v0.5.7 及更早发布保留历史。
 
 
 ## 0.5.8 新增：输入流畅度与长对话加载修复
@@ -43,6 +43,7 @@
 - **加载更早消息的锚点修正（本次补的真实回归）**：`content-visibility:auto` 让屏外消息高度变成估算，旧逻辑按 `scrollHeight` 差值恢复滚动位置会漂移。实测点击第 300 轮窗口顶部的「显示更早消息」后，视口从 user 第 300 轮（raw message index 598，top 98px）漂到同轮后续 assistant「尾段合成记录 36」。现在 user 和 assistant 的 `<article class="msg">` 都带 `data-message-index`；加载前记录**首个可见消息** index 与相对视口 inset，渲染后给 `.chat-inner` 加 `cv-off`，用 `getBoundingClientRect()` 对同一消息反算 `scrollTop`，再移除 `cv-off` 并更新轮次 active。250ms 与 1 秒后锚点 index 598 / top 98px 完全一致，`cv-off` 已清除。
 - **后端读取**：`SessionStore` 增加 mtime+size 的 `_summaryCache` 与 `meta(id)` 快速摘要，`invalidate()` 在 save/delete 时清缓存；`SupervisorHost.listSessions()` 改用 `meta()`，空队列 tick 快返，避免每次操作反复同步读/解析全部会话大 JSON（会话内容仍从完整读取接口获取，未删改历史数据）。
 - **验证（0.5.8）**：全量 `node --test tests/*.test.mjs` **165 tests / 165 pass / 0 fail**、`npm run check` 通过（临时移出两个用户自行安装、未跟踪的 `plugins/lceda-layout-skill` 与 `plugins/dsh-axiom-eda` 后运行，finally 原样恢复）。`tests/message-window.test.mjs` 第 7 项静态锁住双 `data-message-index` / 可见锚点 / cv-off 生命周期；可选 `tests/message-window-ui.e2e.mjs` **18 项通过**、`errs=[]`，单次 `load-earlier` 同步 **28ms**、有界跳第1轮 **21ms**、加载后续 **17ms**；`msg-window-*` 五张截图由 0.5.8 E2E 重拍。**未做新的真实 DeepSeek 调用**；本次改动都只涉及 UI 渲染与本地会话摘要读取。
+- **0.5.8 便携发布包（2026-12-29）**：`release/Axiom-0.5.8.zip`（**669,755,876 字节**，SHA-256 `5b2525aa39f739baa96b807098541b20a8e4aaef03b25e8be8899696b19bd33a`；37,567 文件 / 37,568 条含目录，CRC全过；单顶层 `Axiom-0.5.8/`）是 0.5.8 的 Windows x64 便携核心包：含 Electron、随包 Node v26.13.1、Python 3.12.10 与 5 个 venv，24 官方插件 / 194 工具 / 70 技能 / 17 库 / 无 Dots 时 37 张使用说明卡；**不含** Dots、`lceda-layout-skill`、`dsh-axiom-eda`、data/日志/工作区/密钥/用户文件。全新目录用 `AEROPILOT_PORT=55168` 隔离验收：首启 health 200 /0.5.8；bootstrap 0 会话、1默认工作区、0 Key、8供应商、24插件、194工具、70技能、17库、0监督器，五 venv 重写（5/5）；随包 Node 受限 PATH 跑核心测试 **160/160 pass**（无 Dots 时 160 项），自检 **9 项全 ok / 0 warning / 0 failure**，自动首份备份 2238B；无头 Edge 确认无监督中心/无 Dots 字样、GUIDE 37 卡 / 7 章 / 7 目录、含 guide-fcx、无横向溢出、console 0错；stop→restart 保留 0会话/1工作区/1备份、自检仍 ok；stop 后55168关闭。正式18765在隔离验收前后均正常（0.5.8，16会话/6工作区未变）；未调用真实模型。`release/Axiom-0.5.8.verification.json` 记录完整结果。
 
 ## 0.5.7 新增：飞控与姿态进阶插件（10 工具 + 8 项原创技能）
 
