@@ -56,3 +56,6 @@
 - 0.5.6 正式实例截图含本机另装且未跟踪的 `lceda-layout-skill`（页面显示 25 插件/64 技能/17 库）；Axiom 官方核心为 24 插件/62 技能/16 库。
 
 - 0.5.7 正式实例重拍：`overview/home.png`、`light-home.png`、`plugins.png`、`workspace/workspace.png`、`settings/settings.png`；重拍 `settings/settings-guide-full-{top,model,plugins,safety,dots,rea,mobile}.png` 为 38 卡 / 7 章 / 7 目录（新增 `settings-guide-full-fcx.png`），并新增 `overview/plugins-flight-advanced.png`（飞控与姿态进阶卡片，10 工具 + 8 技能）。0.5.7 官方（含 Dots）统计为 25 插件 / 194 工具 / 70 技能 / 17 库；本机另有两个用户自行安装的未跟踪插件（`lceda-layout-skill`、`dsh-axiom-eda`），所以正式截图显示 **27 插件 / 197 工具 / 72 技能 / 18 库**（首页/设置/插件页是含这两项的实机状态）。
+
+
+- 0.5.8：`chat/message-window-*.png` 五张窗口化截图已按修复后的 0.5.8 重拍（更早消息锚点稳定）；图片数量和路径不变（仍 138 张）。

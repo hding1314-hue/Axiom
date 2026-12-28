@@ -80,3 +80,12 @@ test('window controls and async turn navigation stay wired in the browser bundle
   assert.ok(!/^\s*export\s*\{[^}]*messageWindowFor/m.test(APP), 'temporary debug export must not ship');
   for (const match of APP.matchAll(/messageWindow\s*=\s*\{([^}\n]+)\}/g)) assert.match(match[1], /\btail\s*:/, 'every reset must carry the full window state');
 });
+
+test('load-earlier anchors the first visible raw message and opts out of content-visibility while measuring', () => {
+  assert.equal(APP.split("data-message-index=\"' + i + '\"").length - 1, 2, 'user + assistant articles carry raw message index');
+  assert.ok(APP.includes("sc0.querySelectorAll('.msg')"));
+  assert.ok(APP.includes("sc1.querySelector('.msg[data-message-index="));
+  assert.ok(APP.includes("sc1.scrollTop = Math.max(0, anchor1.getBoundingClientRect().top - sr1.top + sc1.scrollTop - anchorInset)"));
+  assert.ok(APP.includes("inner1.classList.add('cv-off')") && APP.includes("inner1.classList.remove('cv-off')"));
+  assert.ok(APP.includes("inner1.isConnected"));
+});

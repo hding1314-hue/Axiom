@@ -20,7 +20,7 @@
 
 重要工程结论仍需由你结合数据和试验复核；它不替代有资质的工程评审或适航/安全认证。
 
-![Axiom · Aerospace Special Edition 首页 v0.5.7](docs/screenshots/overview/home.png)
+![Axiom · Aerospace Special Edition 首页 v0.5.8](docs/screenshots/overview/home.png)
 
 > 🎯 **定位**：航空航天是主线，数理与工科通用是底座。详见 [Axiom 软件介绍与对比说明](docs/Axiom-软件介绍与对比说明-2026-12-20.md)。
 >
@@ -30,10 +30,19 @@
 >
 > ⬇️ **下载**：[Axiom v0.5.7 · Windows x64 便携版](https://github.com/hding1314-hue/Axiom/releases/tag/v0.5.7)（`Axiom-0.5.7.zip`，约 669.7 MB，SHA-256 和隔离验收见 Release）。解压后双击 `start.cmd`，自带运行依赖。源码用于审计、开发和自行构建。
 
-**当前版本 v0.5.7**：194 个工具 · 25 个本地插件（官方核心） · 70 项领域技能（官方核心）。最近更新：**0.5.7 飞控与姿态进阶插件**——10 个频域/执行器/晃振/采样/误差/校正工具 `fcx_*` + 8 项「飞控与火箭姿态设计」技能，并补强内置使用说明（38 卡）。0.5.6 长对话窗口化渲染：默认只挂最新 120 条并按轮次分页，解决数千条消息时的卡顿（见下）。0.5.5 新增独立 Dots 监督插件与通用 SupervisorHost 接口；0.5.4 新增 REA / REA-rust 逆向分诊；0.5.3 重写内置使用说明；0.5.2 支持 Anthropic 原生协议与更多供应商；0.5.1–0.4.28 补齐证据报告、快照、搜索、自检备份、工程插件与技能库。逐项细节和验证记录见下方版本章节。
+**当前版本 v0.5.8**：194 个工具 · 25 个本地插件（官方核心） · 70 项领域技能（官方核心）。最近更新：**0.5.8 输入流畅度与长对话加载修复**（见下）。0.5.7 飞控与姿态进阶插件——10 个频域/执行器/晃振/采样/误差/校正工具 `fcx_*` + 8 项「飞控与火箭姿态设计」技能，并补强内置使用说明（38 卡）。0.5.6 长对话窗口化渲染：默认只挂最新 120 条并按轮次分页，解决数千条消息时的卡顿（见下）。0.5.5 新增独立 Dots 监督插件与通用 SupervisorHost 接口；0.5.4 新增 REA / REA-rust 逆向分诊；0.5.3 重写内置使用说明；0.5.2 支持 Anthropic 原生协议与更多供应商；0.5.1–0.4.28 补齐证据报告、快照、搜索、自检备份、工程插件与技能库。逐项细节和验证记录见下方版本章节。
 
-> 注：本机 0.5.7 正式截图包含用户自行安装且未跟踪的两个插件 `lceda-layout-skill` 与 `dsh-axiom-eda`，所以首页显示 **27 插件 / 197 工具 / 72 技能 / 18 库**；官方核心（含可选 Dots）是 **25 插件 / 194 工具 / 70 技能 / 17 技能库**。不使用 Dots 时再少 1 个可选插件（其技能随插件不加载）。最新 Windows x64 便携 Release 为 **v0.5.7**（见上方下载链接）；v0.5.6 及更早发布保留历史。
+> 注：本机 0.5.8 正式截图包含用户自行安装且未跟踪的两个插件 `lceda-layout-skill` 与 `dsh-axiom-eda`，所以首页显示 **27 插件 / 197 工具 / 72 技能 / 18 库**；官方核心（含可选 Dots）是 **25 插件 / 194 工具 / 70 技能 / 17 技能库**。不使用 Dots 时再少 1 个可选插件（其技能随插件不加载）。最新 Windows x64 便携 Release 为 **v0.5.7**（见上方下载链接）；0.5.8 的源码已发布，最新便携包仍是 v0.5.7，v0.5.6 及更早发布保留历史。
 
+
+## 0.5.8 新增：输入流畅度与长对话加载修复
+
+- **输入框 IME 与自增高**：使用 `textarea` 的 CSS `field-sizing: content` 自增高（不支持的浏览器仍走 JS 回退）；中文输入法 `compositionstart` 期间暂停重绘、`compositionend` 合并补渲染（4 秒兜底），避免候选法过程中整页刷新、光标跳动或丢字。
+- **流式 Markdown 增量**：流式 UI 合帧从 33ms 调到 80ms；长回答把已经闭合的 Markdown 前缀缓存（`st._mdCache`），每帧只重新解析至多 6000 字符的最新尾巴；完整历史消息使用 `messagesHtmlMemo` 按消息数组引用/工具/供应商/窗口范围复用渲染，避免每个按键或每个分片从头 rebuild。
+- **滚轮/TurnNavigator**：滚动与当前轮次计算合并到 `requestAnimationFrame`，停滚 180ms 后再精确校准；`jumpToTurn` 临时给聊天区加 `cv-off` 用真实布局定位目标，900ms 后恢复 `content-visibility:auto`。长列表 `.msg` 启用 `content-visibility:auto` + `contain-intrinsic-size:auto 220px`，屏外条目不排版。
+- **加载更早消息的锚点修正（本次补的真实回归）**：`content-visibility:auto` 让屏外消息高度变成估算，旧逻辑按 `scrollHeight` 差值恢复滚动位置会漂移。实测点击第 300 轮窗口顶部的「显示更早消息」后，视口从 user 第 300 轮（raw message index 598，top 98px）漂到同轮后续 assistant「尾段合成记录 36」。现在 user 和 assistant 的 `<article class="msg">` 都带 `data-message-index`；加载前记录**首个可见消息** index 与相对视口 inset，渲染后给 `.chat-inner` 加 `cv-off`，用 `getBoundingClientRect()` 对同一消息反算 `scrollTop`，再移除 `cv-off` 并更新轮次 active。250ms 与 1 秒后锚点 index 598 / top 98px 完全一致，`cv-off` 已清除。
+- **后端读取**：`SessionStore` 增加 mtime+size 的 `_summaryCache` 与 `meta(id)` 快速摘要，`invalidate()` 在 save/delete 时清缓存；`SupervisorHost.listSessions()` 改用 `meta()`，空队列 tick 快返，避免每次操作反复同步读/解析全部会话大 JSON（会话内容仍从完整读取接口获取，未删改历史数据）。
+- **验证（0.5.8）**：全量 `node --test tests/*.test.mjs` **165 tests / 165 pass / 0 fail**、`npm run check` 通过（临时移出两个用户自行安装、未跟踪的 `plugins/lceda-layout-skill` 与 `plugins/dsh-axiom-eda` 后运行，finally 原样恢复）。`tests/message-window.test.mjs` 第 7 项静态锁住双 `data-message-index` / 可见锚点 / cv-off 生命周期；可选 `tests/message-window-ui.e2e.mjs` **18 项通过**、`errs=[]`，单次 `load-earlier` 同步 **28ms**、有界跳第1轮 **21ms**、加载后续 **17ms**；`msg-window-*` 五张截图由 0.5.8 E2E 重拍。**未做新的真实 DeepSeek 调用**；本次改动都只涉及 UI 渲染与本地会话摘要读取。
 
 ## 0.5.7 新增：飞控与姿态进阶插件（10 工具 + 8 项原创技能）
 
@@ -735,7 +744,7 @@ aeropilot/
 | **旧窗口收到新消息：回 tail 并自动滚到底** |  |
 | ![新消息回尾并滚底](docs/screenshots/chat/message-window-new-tail.png) |  |
 
-以上来自 0.5.6 隔离 E2E 沙盒的 750 条/300 轮合成会话（无头 Edge，测试态，非正式对话）；合成会话的「窗口化 E2E」是测试夹具。截图里的 25 插件/64 技能因当时安装了未跟踪的 lceda-layout-skill，不是官方核心数。
+以上来自隔离 E2E 沙盒的 750 条/300 轮合成会话（无头 Edge，测试态，非正式对话）；这组图已由 0.5.8 重拍（显示 v0.5.8 及锚点修复后的窗口）。合成会话的「窗口化 E2E」是测试夹具。截图里的 27 插件/72 技能是当时本机安装两个未跟踪用户插件的状态，不是官方核心数。
 
 ## 0.5.5 Dots 监督中心（隔离 E2E）
 

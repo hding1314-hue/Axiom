@@ -23,8 +23,8 @@ export class SupervisorHost {
   listSessions() {
     const out = [];
     for (const sm of this.sessionStore.list()) {
-      let s = null; try { s = this.sessionStore.get(sm.id); } catch {}
-      out.push({ ...sm, id: sm.id, goal: s && typeof s.goal === 'string' && s.goal.trim() ? s.goal.trim() : null, planMode: !!(s && s.planMode === true), pendingQuestion: !!(s && s.pendingQuestion), pendingApproval: !!(s && s.pendingApproval), busy: this.agent.busy.has(sm.id) });
+      let m = null; try { m = typeof this.sessionStore.meta === 'function' ? this.sessionStore.meta(sm.id) : null; } catch {}
+      out.push({ ...sm, id: sm.id, goal: m ? m.goal : null, planMode: m ? m.planMode : false, pendingQuestion: m ? m.pendingQuestion : false, pendingApproval: m ? m.pendingApproval : false, busy: this.agent.busy.has(sm.id) });
     }
     return out;
   }
@@ -93,6 +93,10 @@ export class SupervisorHost {
     if (this._tickPromise) return this._tickPromise;
     if (this._commandBusy) return await this.snapshot();
     const run = (async () => {
+      if (this.entries.size === 0 && !manual) {
+        this.lastTickAt = nowISO();
+        return { ok: true, running: this.running, intervalMs: this.intervalMs, loadedAt: this.loadedAt, lastTickAt: this.lastTickAt, errors: this.errors.slice(-20), supervisors: [], sessions: [] };
+      }
       for (const [id, e] of [...this.entries]) {
         if (this.entries.get(id) !== e) continue;
         try { if (typeof e.instance.tick === 'function') await e.instance.tick(e.api, { manual: !!manual }); e.lastError = null; }

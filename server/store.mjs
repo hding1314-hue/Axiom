@@ -149,29 +149,59 @@ export class SessionStore {
   constructor(dataDir) {
     this.dir = path.join(dataDir, 'sessions');
     fs.mkdirSync(this.dir, { recursive: true });
+    // 摘要缓存：按文件 mtime+size 失效，避免每次 list() 都重读重解析几十 MB 的会话文件
+    this._summaryCache = new Map();
   }
   _path(id) {
     if (!/^[a-z0-9_-]{3,80}$/i.test(String(id || ''))) throw new Error('非法会话 ID');
     return path.join(this.dir, id + '.json');
   }
-  list() {
-    const arr = [];
-    for (const name of fs.readdirSync(this.dir)) {
-      if (!name.endsWith('.json')) continue;
-      try {
-        const s = JSON.parse(fs.readFileSync(path.join(this.dir, name), 'utf8'));
-        const last = [...(s.messages || [])].reverse().find(m => m.role === 'assistant' && m.content) || (s.messages || []).slice(-1)[0];
-        arr.push({
+  _cachedEntry(name) {
+    const file = path.join(this.dir, name);
+    let st = null; try { st = fs.statSync(file); } catch { this._summaryCache.delete(name); return null; }
+    const sig = st.mtimeMs + ':' + st.size;
+    const hit = this._summaryCache.get(name);
+    if (hit && hit.sig === sig) return hit;
+    try {
+      const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const messages = Array.isArray(s.messages) ? s.messages : [];
+      const last = [...messages].reverse().find(m => m.role === 'assistant' && m.content) || messages[messages.length - 1];
+      const entry = {
+        sig,
+        summary: {
           id: s.id, title: s.title || '新任务', createdAt: s.createdAt, updatedAt: s.updatedAt,
           workspaceId: s.workspaceId || null, providerId: s.providerId || null,
-          messageCount: (s.messages || []).length,
-          usage: sumUsage(s.messages || []),
+          messageCount: messages.length,
+          usage: sumUsage(messages),
           preview: String(last?.content || '').replace(/\s+/g, ' ').slice(0, 80)
-        });
-      } catch {}
+        },
+        meta: {
+          goal: typeof s.goal === 'string' && s.goal.trim() ? s.goal.trim() : null,
+          planMode: s.planMode === true,
+          pendingQuestion: !!s.pendingQuestion,
+          pendingApproval: !!s.pendingApproval
+        }
+      };
+      this._summaryCache.set(name, entry);
+      return entry;
+    } catch { return null; }
+  }
+  _invalidate(id) { try { this._summaryCache.delete(path.basename(this._path(id))); } catch {} }
+  list() {
+    const arr = [];
+    let names = []; try { names = fs.readdirSync(this.dir); } catch { return arr; }
+    for (const name of names) {
+      if (!name.endsWith('.json')) continue;
+      const e = this._cachedEntry(name);
+      if (e) arr.push({ ...e.summary });
     }
+    if (this._summaryCache.size > names.length + 4) { const set = new Set(names); for (const k of [...this._summaryCache.keys()]) if (!set.has(k)) this._summaryCache.delete(k); }
     arr.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
     return arr;
+  }
+  /** 轻量元数据（goal/planMode/pending*），走摘要缓存，不重新解析整个会话文件。 */
+  meta(id) {
+    try { const e = this._cachedEntry(path.basename(this._path(id))); return e ? { ...e.meta } : null; } catch { return null; }
   }
   get(id) {
     try { return JSON.parse(fs.readFileSync(this._path(id), 'utf8')); } catch { return null; }
@@ -185,10 +215,11 @@ export class SessionStore {
   save(session) {
     session.updatedAt = nowISO();
     atomicWrite(this._path(session.id), JSON.stringify(session, null, 2));
+    this._invalidate(session.id);
     return session;
   }
   delete(id) {
-    try { fs.rmSync(this._path(id), { force: true }); return true; } catch { return false; }
+    try { fs.rmSync(this._path(id), { force: true }); this._invalidate(id); return true; } catch { return false; }
   }
   sanitizeForApi(session) {
     return session;

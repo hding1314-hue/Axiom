@@ -267,7 +267,7 @@ let streamRenderAt = 0;
 function cancelStreamUIUpdate() { if (streamRenderTimer) { clearTimeout(streamRenderTimer); streamRenderTimer = null; } }
 function scheduleStreamUIUpdate() {
   if (state.view !== 'chat' || !state.stream || streamRenderTimer) return;
-  const wait = Math.max(0, 33 - (performance.now() - streamRenderAt));
+  const wait = Math.max(0, 80 - (performance.now() - streamRenderAt));
   streamRenderTimer = setTimeout(function () {
     streamRenderTimer = null; streamRenderAt = performance.now();
     if (state.view === 'chat' && state.stream) updateStreamUI();
@@ -1109,11 +1109,11 @@ function messagesHtml(session) {
     const m = list[i];
     const fresh = !!m.id && !seenMsgIds.has(m.id); if (m.id) seenMsgIds.add(m.id);
     if (m.role === 'user') {
-      html += '<article class="msg user' + (fresh ? ' msg-in' : '') + '" data-turn-index="' + (turnNumber++) + '"><div class="msg-main"><div class="msg-meta"><span class="who">你</span>' + (m.imported ? '<span class="chip" title="' + esc(m.importSessionTitle || '来自 DSH 历史') + '">DSH 历史</span>' : '') + '<span>' + esc(fmtTime(m.createdAt)) + '</span></div>' + (m.content ? '<div class="msg-body md">' + cachedMessageMarkdown(m.content, wid) + '</div>' : '') + sentAttachmentsHtml(session, m.attachments) + '</div></article>';
+      html += '<article class="msg user' + (fresh ? ' msg-in' : '') + '" data-message-index="' + i + '" data-turn-index="' + (turnNumber++) + '"><div class="msg-main"><div class="msg-meta"><span class="who">你</span>' + (m.imported ? '<span class="chip" title="' + esc(m.importSessionTitle || '来自 DSH 历史') + '">DSH 历史</span>' : '') + '<span>' + esc(fmtTime(m.createdAt)) + '</span></div>' + (m.content ? '<div class="msg-body md">' + cachedMessageMarkdown(m.content, wid) + '</div>' : '') + sentAttachmentsHtml(session, m.attachments) + '</div></article>';
     } else if (m.role === 'assistant') {
       const p = (state.boot.settings.providers || []).find(function (x) { return x.id === m.providerId; });
       const modelText = m.model || (p && p.model) || ''; const u = usageText(m.usage);
-      html += '<article class="msg assistant' + (fresh ? ' msg-in' : '') + '"' + (turnNumber > 0 ? ' data-turn-index="' + (turnNumber - 1) + '"' : '') + '><div class="msg-main"><div class="msg-meta"><span class="who">' + esc(assistantName()) + '</span>' + (m.imported ? '<span class="chip" title="' + esc(m.importSessionTitle || '来自 DSH 历史') + '">DSH 历史</span>' : '') + (modelText ? '<span>' + esc(modelText) + '</span>' : '') + '<span>' + esc(fmtTime(m.createdAt)) + '</span>' + (m.stopped ? '<span class="chip warn">已停止</span>' : '') + (m.finishReason === 'length' ? '<span class="chip warn">长度截断</span>' : '') + '</div>' +
+      html += '<article class="msg assistant' + (fresh ? ' msg-in' : '') + '" data-message-index="' + i + '"' + (turnNumber > 0 ? ' data-turn-index="' + (turnNumber - 1) + '"' : '') + '><div class="msg-main"><div class="msg-meta"><span class="who">' + esc(assistantName()) + '</span>' + (m.imported ? '<span class="chip" title="' + esc(m.importSessionTitle || '来自 DSH 历史') + '">DSH 历史</span>' : '') + (modelText ? '<span>' + esc(modelText) + '</span>' : '') + '<span>' + esc(fmtTime(m.createdAt)) + '</span>' + (m.stopped ? '<span class="chip warn">已停止</span>' : '') + (m.finishReason === 'length' ? '<span class="chip warn">长度截断</span>' : '') + '</div>' +
         (m.reasoning ? '<details class="reasoning"><summary>思考过程</summary><div class="reasoning-body">' + esc(m.reasoning) + '</div></details>' : '') +
         (m.content ? '<div class="msg-body md">' + cachedMessageMarkdown(m.content, wid) + '</div>' : '') +
         ((!m.content && !(m.toolCalls && m.toolCalls.length) && !m.stopped) ? '<div class="muted small">（模型没有返回文本）</div>' : '') +
@@ -1133,7 +1133,7 @@ function messagesHtml(session) {
 
 /* ───────── 0.4.20：TurnNavigator 轮次导航 ───────── */
 let turnRailItemsMemo = null;
-let turnRailRaf = 0;
+let turnRailRaf = 0, turnRailSettle = 0;
 function turnRailPlainText(value, limit) {
   let s = String(value == null ? '' : value)
     .replace(/```[\w+.-]*\s*/g, ' ').replace(/`([^`]*)`/g, '$1')
@@ -1206,7 +1206,7 @@ function updateTurnRailActive() {
   for (const m of marks) { const on = m.getAttribute('data-turn-index') === activeIdx; m.setAttribute('aria-current', on ? 'true' : 'false'); m.tabIndex = on ? 0 : -1; if (on) currentMark = m; }
   if (currentMark) { const scr = rail.querySelector('.turn-rail-scroller'); if (scr) { const br = scr.getBoundingClientRect(); const mr = currentMark.getBoundingClientRect(); if (mr.top < br.top + 24) scr.scrollTop -= (br.top + 24 - mr.top); else if (mr.bottom > br.bottom - 24) scr.scrollTop += (mr.bottom - (br.bottom - 24)); } }
 }
-function scheduleTurnRailActive() { if (turnRailRaf) return; turnRailRaf = requestAnimationFrame(function () { turnRailRaf = 0; updateTurnRailActive(); }); }
+function scheduleTurnRailActive() { if (!turnRailRaf) turnRailRaf = requestAnimationFrame(function () { turnRailRaf = 0; updateTurnRailActive(); }); clearTimeout(turnRailSettle); turnRailSettle = setTimeout(function () { turnRailSettle = 0; updateTurnRailActive(); }, 180); }
 function jumpToTurn(index) {
   const idx = String(Number(index)); if (!/^\d+$/.test(idx)) return;
   const sess = state.activeSession; if (!sess) return;
@@ -1220,7 +1220,10 @@ function jumpToTurn(index) {
   }
   const sc = document.getElementById('chat-scroll'); if (!sc) return;
   const anchor = sc.querySelector('.msg.user[data-turn-index="' + idx + '"]'); if (!anchor) return;
+  // .msg 用了 content-visibility:auto，未渲染消息位置是估计值；跳转前临时关闭，量到真实位置
+  const inner = sc.querySelector('.chat-inner'); if (inner) inner.classList.add('cv-off');
   const top = anchor.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 16;
+  if (inner) setTimeout(function () { if (inner.isConnected) inner.classList.remove('cv-off'); }, 900);
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   sc.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
   turnRailHidePreview();
@@ -1229,6 +1232,31 @@ function jumpToTurn(index) {
   const mark = document.querySelector('#turn-rail .turn-rail-mark[data-turn-index="' + idx + '"]'); if (mark) { document.querySelectorAll('.turn-rail-mark').forEach(function (m) { const on = m === mark; m.setAttribute('aria-current', on ? 'true' : 'false'); m.tabIndex = on ? 0 : -1; }); }
 }
 
+/* 流式回答增量渲染：已闭合的顶层块只渲染一次，每个节流周期只重算尾部一块 */
+function liveMdCut(src) {
+  let i = 0, fence = false, cut = 0; const n = src.length;
+  while (i < n) {
+    const nl = src.indexOf('\n', i); if (nl < 0) break;
+    const line = src.slice(i, nl).trim();
+    if (line.startsWith('```')) fence = !fence;
+    const next = nl + 1;
+    if (!fence && line === '' && next < n) cut = next;
+    i = next;
+  }
+  return cut;
+}
+function liveMdHtml(st, wid) {
+  const src = st.content || ''; if (!src) return '';
+  const c = st._mdCache;
+  if (c && src.length >= c.prefix && src.startsWith(c.prefixSrc)) {
+    const tail = src.slice(c.prefix);
+    if (tail.length <= 6000) return c.html + '\n' + markdown(tail, wid);
+  }
+  const cut = liveMdCut(src);
+  const html = markdown(src, wid);
+  st._mdCache = (cut > 0 && src.length - cut <= 6000) ? { prefix: cut, prefixSrc: src.slice(0, cut), html: markdown(src.slice(0, cut), wid) } : null;
+  return html;
+}
 function liveAssistantHtml() {
   const st = state.stream; if (!st) return '';
   const sess = state.activeSession; if (sess && (sess.messages || []).some(function (m) { return m.id === st.messageId; })) return '';
@@ -1237,12 +1265,12 @@ function liveAssistantHtml() {
   return '<article class="msg assistant' + (fresh ? ' msg-in' : '') + '" data-live-assistant data-message-id="' + esc(st.messageId || '') + '"><div class="msg-main"><div class="msg-meta"><span class="who">' + esc(assistantName()) + '</span><span>' + esc(p.model || '') + '</span><span>生成中…</span></div>' +
     '<div class="live-thinking"' + (hasText ? ' hidden' : '') + '><div class="live-indicator"><span class="live-orb"></span><span>模型正在思考…</span></div></div>' +
     '<details class="reasoning live-reasoning"' + (st.reasoning ? '' : ' hidden') + '><summary>思考过程</summary><div class="reasoning-body">' + esc(st.reasoning || '') + '</div></details>' +
-    '<div class="msg-body md live-md">' + (st.content ? markdown(st.content, (sess && sess.workspaceId) || (state.ws && state.ws.activeId) || '') + '<span class="stream-cursor"></span>' : '') + '</div></div></article>';
+    '<div class="msg-body md live-md">' + (st.content ? liveMdHtml(st, (sess && sess.workspaceId) || (state.ws && state.ws.activeId) || '') + '<span class="stream-cursor"></span>' : '') + '</div></div></article>';
 }
 function updateStreamUI() {
   const st = state.stream; if (!st) return; const host = document.querySelector('[data-live-assistant]'); if (!host) return;
   const liveSess = state.activeSession || {};
-  const md = host.querySelector('.live-md'); if (md) md.innerHTML = st.content ? markdown(st.content, liveSess.workspaceId || (state.ws && state.ws.activeId) || '') + '<span class="stream-cursor"></span>' : '';
+  const md = host.querySelector('.live-md'); if (md) md.innerHTML = st.content ? liveMdHtml(st, liveSess.workspaceId || (state.ws && state.ws.activeId) || '') + '<span class="stream-cursor"></span>' : '';
   const reas = host.querySelector('.live-reasoning'); if (reas) { reas.hidden = !st.reasoning; const b = reas.querySelector('.reasoning-body'); if (b) b.textContent = st.reasoning || ''; }
   const think = host.querySelector('.live-thinking'); if (think) think.hidden = !!(st.content || st.reasoning);
   const sc = document.querySelector('.chat-scroll'); if (sc && sc.scrollHeight - sc.scrollTop - sc.clientHeight < 140) sc.scrollTop = sc.scrollHeight;
@@ -1725,10 +1753,22 @@ function viewHtml() {
   return chatViewHtml();
 }
 
-function autoGrow(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 200) + 'px'; }
+/* 输入框自适应高度：优先交给 CSS field-sizing:content，避免每键读 scrollHeight 触发整页同步重排 */
+const FIELD_SIZING_OK = (function () { try { return typeof CSS !== 'undefined' && !!CSS.supports && CSS.supports('field-sizing', 'content'); } catch (e) { return false; } })();
+function autoGrow(el) {
+  if (!el || FIELD_SIZING_OK) return;
+  const v = String(el.value || ''); const rows = 1 + (v.match(/\n/g) || []).length + Math.floor(v.length / 60);
+  if (el._agRows === rows) return;
+  el._agRows = rows; el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+}
+
+let imeComposing = false, imePendingRender = false, imeGuardTimer = 0;
+document.addEventListener('compositionstart', function () { imeComposing = true; }, true);
+document.addEventListener('compositionend', function () { imeComposing = false; clearTimeout(imeGuardTimer); if (imePendingRender) { imePendingRender = false; renderApp(); } }, true);
 
 function renderApp() {
   if (!state.boot) return;
+  if (imeComposing) { imePendingRender = true; clearTimeout(imeGuardTimer); imeGuardTimer = setTimeout(function () { imeComposing = false; if (imePendingRender) { imePendingRender = false; renderApp(); } }, 4000); return; }
   const ae = document.activeElement; let focus = null;
   if (ae && ae.id && typeof ae.selectionStart === 'number') focus = { id: ae.id, start: ae.selectionStart, end: ae.selectionEnd };
   else if (ae && ae.id) focus = { id: ae.id };
@@ -2628,9 +2668,21 @@ async function handleAction(action, el) {
     const sc0 = document.getElementById('chat-scroll'); if (!sc0) return;
     const oldH = sc0.scrollHeight; const oldTop = sc0.scrollTop;
     const mw = messageWindowFor(s); if (mw.start <= 0) return;
+    // content-visibility:auto makes offscreen message heights estimates. Anchor by the first
+    // visible raw message instead of scrollHeight math, and measure with full layout for the
+    // one-shot prepend; otherwise the viewport can drift while skipped heights settle.
+    const sr0 = sc0.getBoundingClientRect();
+    const anchor0 = Array.from(sc0.querySelectorAll('.msg')).find(function (m) { return m.getBoundingClientRect().bottom > sr0.top + 2; }) || null;
+    const anchorIndex = anchor0 ? anchor0.getAttribute('data-message-index') : null;
+    const anchorInset = anchor0 ? anchor0.getBoundingClientRect().top - sr0.top : 0;
     mw.start = Math.max(0, mw.start - MESSAGE_WINDOW_SIZE);
     renderApp();
-    const sc1 = document.getElementById('chat-scroll'); if (sc1) sc1.scrollTop = oldTop + Math.max(0, sc1.scrollHeight - oldH);
+    const sc1 = document.getElementById('chat-scroll'); if (!sc1) return;
+    const inner1 = sc1.querySelector('.chat-inner'); if (inner1) inner1.classList.add('cv-off');
+    const anchor1 = anchorIndex !== null ? sc1.querySelector('.msg[data-message-index="' + anchorIndex + '"]') : null;
+    if (anchor1) { const sr1 = sc1.getBoundingClientRect(); sc1.scrollTop = Math.max(0, anchor1.getBoundingClientRect().top - sr1.top + sc1.scrollTop - anchorInset); }
+    else sc1.scrollTop = oldTop + Math.max(0, sc1.scrollHeight - oldH);
+    if (inner1) setTimeout(function () { if (inner1.isConnected) inner1.classList.remove('cv-off'); }, 900);
     updateTurnRailActive();
     return;
   }

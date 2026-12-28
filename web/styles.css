@@ -221,7 +221,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
 .composer-box.thinking>*{position:relative;z-index:1}
 @keyframes composer-wave{0%{background-position:140% 0}100%{background-position:-140% 0}}
 @keyframes composer-breathe{0%,100%{box-shadow:0 0 0 1px rgba(99,216,255,.18),0 0 18px rgba(90,190,255,.10),0 10px 34px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 1px rgba(99,216,255,.5),0 0 28px rgba(90,190,255,.24),0 10px 34px rgba(0,0,0,.28)}}
-.composer-box textarea{display:block;width:100%;min-height:54px;max-height:200px;border:0;outline:0;background:transparent;resize:none;padding:13px 15px 4px;font-size:calc(var(--fs-scale, 1) * 13.5px);line-height:1.65}
+.composer-box textarea{display:block;width:100%;min-height:54px;max-height:200px;border:0;outline:0;background:transparent;resize:none;padding:13px 15px 4px;font-size:calc(var(--fs-scale, 1) * 13.5px);line-height:1.65;field-sizing:content;overflow-y:auto}
 .composer-box textarea::placeholder{color:#4c657d}
 .composer-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px 9px 14px}
 .composer-tip{font-size:calc(var(--fs-scale, 1) * 10.5px);color:var(--faint);display:flex;align-items:center;gap:6px;min-width:0}
@@ -236,7 +236,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
 .chat-error svg{width:15px;height:15px;flex:none;margin-top:2px}
 
 /* ── chat messages ───────────────────────── */
-.msg{display:flex;gap:11px}
+.msg{display:flex;gap:11px;content-visibility:auto;contain-intrinsic-size:auto 220px}
+/* 跳转轮次时临时关闭 content-visibility，保证量到真实位置（见 app.js jumpToTurn） */
+.chat-inner.cv-off .msg{content-visibility:visible}
 .msg.msg-in{animation:msg-enter .34s cubic-bezier(.22,.8,.36,1) both}
 .msg-main{min-width:0;flex:1}
 .msg.assistant .msg-main{background:linear-gradient(160deg,rgba(14,30,50,.9),rgba(9,19,33,.86));border:1px solid var(--line);border-radius:14px;padding:11px 15px 13px;box-shadow:0 10px 26px rgba(0,0,0,.16)}
